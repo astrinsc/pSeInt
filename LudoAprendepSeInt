@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Esp. Ing. Astri Edith Andrada Tivani">
+<title>Ludo aprende PSeInt</title>
+<meta name="claude:search" content="Sitio para aprender PSeInt y pseudocódigo con una historia: un robot atiende los puestos de una kermés. Tiene seis niveles con laboratorios interactivos (algoritmos, entrada-proceso-salida, variables y tipos, Escribir y Leer, Si-SiNo, Y/O), una práctica de cazar errores con soluciones explicadas y un machete para repasar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE same family as "Ludo aprende Python": playful, warm, clear, for 13-year-olds in Córdoba (voseo)
+   IDEA a Saturday kermés at the neighbourhood club: Ludo the literal robot runs the stands, one level per job
+   PICTURE Ludo under a string of kermés flags; flowchart of the ticket booth; clickable code lines in practice
+   COLOUR club teal + Ludo blue, yellow for highlights, coral for errors, green for found ones
+   TYPE Fredoka titles, Nunito text, JetBrains Mono code
+   LAYOUT hero; six levels (story beside its lab, code + summary below); practice; printable cheat sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#10263d,#eef3f8);--soft:light-dark(#4a5f74,#b5c4d3);--paper:light-dark(#fff6d1,#162230);--line:light-dark(#d7e1eb,#2b3b4c);--blue:light-dark(#2f6fa8,#7db7ec);--coral:light-dark(#d83d33,#ff8277);--ok:light-dark(#1d7f4e,#5fd39a);--teal:#0e5e57;--yel:#ffd43b;--panel:light-dark(#ffffff,#121d29);--tint:light-dark(#e3f4f1,#14302d);--code:#0f2238}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,58px);font-weight:700}
+h2{font-size:clamp(30px,4vw,44px);font-weight:700;margin-bottom:16px}
+h3{font-size:21px;font-weight:600;margin-bottom:8px}
+p{margin:0 0 14px}
+a{color:var(--blue)}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.alt{background:var(--paper)}
+nav{background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);z-index:10}
+@media(min-width:900px){nav{position:sticky;top:0}}
+.scroll{display:flex;gap:8px;overflow-x:auto;max-width:1200px;margin:0 auto}
+.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px;padding:8px 14px;border-radius:99px;border:1px solid var(--line)}
+.scroll a:hover,.scroll a:focus-visible{background:var(--yel);color:#10263d;border-color:transparent}
+.scroll a.hot{background:var(--coral);color:#fff;border-color:transparent}
+.hero{background:var(--teal);color:#fff;padding-top:0}
+.flags{display:block;width:100%;height:56px;margin-bottom:clamp(16px,3vw,32px)}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.hero h1{color:var(--yel);max-width:15em;margin-bottom:22px}
+.hero p{font-size:19px;max-width:34em;color:#e6f4f1}
+.hero .lead{font-weight:700;color:#fff}
+.robot{width:100%;max-width:380px;justify-self:center;display:block}
+.bubble{background:#fff;color:#10263d;border-radius:18px;padding:12px 18px;font-weight:800;font-family:'JetBrains Mono',monospace;font-size:15px;display:inline-block;margin-bottom:14px;box-shadow:0 3px 0 #10263d}
+.route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:34px;position:relative}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:26px;height:8px;background:#6fc3b6;border-radius:9px}
+.stop{position:relative;text-align:center;text-decoration:none;color:#fff;font-weight:800;font-size:14px;line-height:1.25}
+.stop b{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 8px;border-radius:50%;background:#fff;color:#10263d;border:6px solid #6fc3b6;font:700 22px Fredoka,sans-serif}
+.stop:hover b,.stop:focus-visible b{background:#10263d;color:var(--yel)}
+.chap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tag{display:inline-block;background:var(--teal);color:#fff;font:600 15px Fredoka,sans-serif;padding:4px 12px;border-radius:99px;margin-bottom:12px}
+.story p{max-width:36em}
+.say{border-left:5px solid var(--blue);padding-left:14px;font-weight:700}
+.ludo{border-left-color:var(--coral);font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px}
+.lab{background:var(--panel);border:2px solid var(--ink);border-radius:20px;padding:20px;box-shadow:6px 6px 0 var(--teal)}
+.lab h3::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--coral);margin-right:8px;vertical-align:1px}
+.hint{color:var(--soft);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+label{font-weight:700;font-size:15px}
+input[type=text]{font:16px Nunito,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px;width:11em}
+input[type=range]{width:100%;accent-color:var(--teal);min-height:44px}
+button{font:700 15px Nunito,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--ink);background:var(--yel);color:#10263d;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+pre{background:var(--code);color:#e8f0f8;border-radius:14px;padding:14px 16px;margin:0 0 14px;font:14px/1.6 'JetBrains Mono',monospace;overflow-x:auto}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em}
+p code,li code,td code{background:color-mix(in srgb,var(--blue) 14%,transparent);padding:1px 5px;border-radius:6px;overflow-wrap:anywhere}
+.k{color:#ff9e64}.s{color:#9ece6a}.c{color:#8a9bb0;font-style:italic}.n{color:#7dcfff}.b{color:#ffd43b}.a{color:#f7768e}
+.out{background:#06121f;color:#c8f7d0;border-radius:12px;padding:12px 14px;font:14px/1.55 'JetBrains Mono',monospace;min-height:48px;white-space:pre-wrap;overflow-wrap:anywhere}
+.out .in{color:#ffd43b}.out .err{color:#ff8a80}
+.steps{display:grid;gap:6px;margin:10px 0;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:700}
+.steps li::before{content:counter(st);display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font:600 15px Fredoka,sans-serif}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool button{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.pool button:disabled{opacity:.35;cursor:default}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:700;margin-top:10px;background:var(--tint)}
+.verdict.no{background:color-mix(in srgb,var(--coral) 16%,transparent)}
+.cards{display:grid;gap:10px}
+.eps{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.eps p{margin:0 0 8px;font-weight:800}
+.eps .row{margin:0}
+.eps button{min-width:44px}
+.eps button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.eps button.wrong{background:var(--coral);border-color:var(--coral);color:#fff}
+.eps small{display:block;color:var(--soft);font-size:14px;margin-top:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.box{display:inline-grid;place-items:center;min-width:120px;padding:16px 18px 12px;border:3px solid var(--ink);border-top-width:10px;border-radius:10px;background:var(--paper);font:600 20px 'JetBrains Mono',monospace;position:relative;margin-top:22px;overflow-wrap:anywhere}
+.box span{position:absolute;top:-34px;left:8px;font:700 14px Nunito,sans-serif;background:var(--yel);color:#10263d;padding:2px 10px;border-radius:8px}
+.typeTag{font:700 16px 'JetBrains Mono',monospace;padding:6px 12px;border-radius:10px;color:#fff;background:var(--teal)}
+.typeTag.bad{background:var(--coral)}
+.boxes{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0 4px}
+.boxes .box{min-width:96px;font-size:17px;margin-top:26px}
+.boxes .box.empty{color:var(--soft);font-style:italic;font-size:14px}
+.lines div{font:14px/1.9 'JetBrains Mono',monospace;padding:0 10px;border-radius:8px;white-space:pre;overflow-x:auto}
+.lines .on{background:var(--yel);color:#10263d;font-weight:600}
+.lines .on span{color:#10263d}
+.lines .off{opacity:.45}
+.flow{width:100%;max-width:380px;display:block;margin:6px auto 0}
+.flow .nd{fill:var(--panel);stroke:var(--ink);stroke-width:2.5}
+.flow .nd.on{fill:var(--yel);stroke:#10263d}
+.flow text{font:700 13px Nunito,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+.flow .on+text{fill:#10263d}
+.flow .ar{stroke:var(--ink);stroke-width:2.5;fill:none}
+.flow .lb{font:800 12px Nunito,sans-serif;fill:var(--soft)}
+.pens{display:flex;flex-wrap:wrap;gap:10px}
+.pen{display:flex;align-items:center;gap:10px;background:var(--bg);color:var(--ink);border-color:var(--line)}
+.pen svg{width:46px;height:20px}
+.pen[aria-pressed=true]{border-color:var(--ink);background:var(--paper)}
+.pen[aria-pressed=false] svg{opacity:.25}
+.lamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.lamp{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.lamp code{display:block;font-size:14px;margin-bottom:4px}
+.lamp b{font:700 22px Fredoka,sans-serif}
+.lamp.v{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.lamp.f{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,transparent)}
+.below{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin-top:32px}
+.sum{border-top:4px solid var(--teal);padding-top:12px}
+.sum ul{margin:0;padding-left:20px}.sum li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 15px Fredoka,sans-serif;border-bottom:2px solid var(--ink)}
+.warn{color:var(--coral);font-weight:800}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font:700 13px Nunito,sans-serif;color:var(--soft)}}
+/* práctica */
+.prac{background:var(--code);color:#fff}
+.prac h2{color:var(--yel)}
+.prac p{color:#dce8f4;max-width:44em}
+.method{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.method div{background:#1b3552;border-radius:14px;padding:12px 14px;font-size:15px;color:#e8f0f8}
+.method b{display:block;font:600 18px Fredoka,sans-serif;color:var(--yel);margin-bottom:2px}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.kinds div{border:2px solid #2f4d6d;border-radius:14px;padding:12px 14px;font-size:14.5px;color:#dce8f4}
+.kinds b{display:block;font:600 17px Fredoka,sans-serif;margin-bottom:4px}
+.kinds code{background:#1b3552;color:#fff;padding:1px 5px;border-radius:6px;white-space:nowrap}
+.meter{background:#fff;border:2px solid var(--yel);border-radius:99px;height:20px;overflow:hidden;margin:8px 0 6px;max-width:520px}
+.meter div{height:100%;background:var(--yel);width:0;transition:width .4s}
+.tools{background:var(--bg);border-bottom:2px solid var(--ink);padding:12px max(5vw,16px)}
+@media(min-width:900px){.tools{position:sticky;top:61px;z-index:9}}
+.toolRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:1200px;margin:0 auto}
+.chip{font:700 15px Nunito,sans-serif;min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tog{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;min-height:44px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--teal)}
+.bhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:18px;padding-bottom:10px;border-bottom:4px solid var(--yel)}
+.bhead .pill{background:var(--teal);color:#fff;font:600 15px Fredoka,sans-serif;padding:4px 12px;border-radius:99px}
+.bhead h2{font-size:clamp(24px,3vw,32px);margin:0}
+.bhead p{margin:0;color:var(--soft);flex-basis:100%}
+.card{border:2px solid var(--ink);border-radius:20px;padding:20px;margin-bottom:22px;background:var(--panel);box-shadow:6px 6px 0 var(--coral)}
+.card.done{box-shadow:6px 6px 0 var(--ok)}
+.chead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:12px}
+.num{flex:none;min-width:44px;height:44px;padding:0 10px;border-radius:99px;background:var(--yel);color:#10263d;border:2px solid #10263d;display:grid;place-items:center;font:700 17px Fredoka,sans-serif}
+.chead h3{flex:1;font-size:23px;margin:0}
+.cons{background:var(--paper);border-radius:12px;padding:12px 16px;font-size:16.5px}
+.task{font-weight:700;font-size:15.5px;color:var(--soft);margin:12px 0 8px}
+.hunt{background:var(--code);border-radius:14px;padding:8px;overflow-x:auto}
+.ln{display:grid;grid-template-columns:2.6em max-content;width:100%;min-width:max-content;text-align:left;background:transparent;border:2px solid transparent;border-radius:8px;min-height:38px;padding:3px 8px;font:14px/1.5 'JetBrains Mono',monospace;color:#e8f0f8;white-space:pre;cursor:pointer}
+.ln>span:first-child{color:#7d93ab}
+.ln:hover{border-color:#3f5a78}
+.ln.mark{background:rgba(255,212,59,.22);border-color:var(--yel)}
+.ln.good{background:rgba(95,211,154,.25);border-color:#5fd39a}
+.ln.bad{background:rgba(255,130,119,.25);border-color:#ff8277}
+.ln.miss{border:2px dashed #ff8277}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.act{font:800 15px Nunito,sans-serif}
+.act.ghost{background:transparent;color:var(--ink)}
+.msg{border-radius:12px;padding:10px 14px;background:var(--tint);font-weight:700;font-size:15.5px}
+.msg.warn{background:color-mix(in srgb,var(--coral) 14%,transparent);color:var(--ink)}
+.sol{margin-top:14px;display:grid;gap:10px}
+.fix{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.fix h4{margin:0 0 4px;font:600 17px Fredoka,sans-serif}
+.fix h4 span{color:var(--coral)}
+.fix p{margin:0 0 8px;font-size:15.5px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cmp div{border-radius:10px;padding:6px 10px;overflow-x:auto}
+.cmp small{display:block;font-weight:800;font-size:12.5px;color:var(--soft)}
+.cmp code{font:13.5px/1.5 'JetBrains Mono',monospace;white-space:pre}
+.cmp .bad{background:color-mix(in srgb,var(--coral) 14%,transparent)}
+.cmp .goodc{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.cmp .k{color:var(--coral)}.cmp .s{color:var(--ok)}.cmp .n{color:var(--blue)}.cmp .b{color:light-dark(#7a3fb0,#d3a6ff)}.cmp .c{color:var(--soft)}.cmp .a{color:var(--coral)}
+details.full{margin-top:4px}
+details.full summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+details.full pre{margin:0;font-size:13.5px}
+details.full .hit{background:rgba(95,211,154,.28);display:inline-block;min-width:100%}
+/* machete */
+.checks{columns:2 320px;column-gap:28px;padding-left:22px;margin:0 0 18px}
+.checks li{margin-bottom:8px;break-inside:avoid}
+footer{background:var(--code);color:#dbe6f1}
+footer a{color:var(--yel)}
+@media(max-width:900px){.chap,.below{grid-template-columns:minmax(0,1fr)}.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.heroGrid{grid-template-columns:minmax(0,1fr)}.robot{max-width:230px}.pic{order:-1}.route{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:18px}.route::before{display:none}.method,.kinds,.cmp{grid-template-columns:minmax(0,1fr)}.card{padding:16px}.ln{font-size:13px}.lamps{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.blink{animation:blink 4s infinite;transform-origin:center 120px}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media print{
+  nav,.tools,.noprint{display:none!important}
+  body.solo-machete>*:not(#machete):not(footer){display:none!important}
+  #machete{padding:0}
+  pre,.out{background:#fff!important;color:#000!important;border:1px solid #999}
+  pre span{color:#000!important}
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="Secciones"><div class="scroll">
+<a href="#prologo">Prólogo</a><a href="#nivel-1">1 · Algoritmo</a><a href="#nivel-2">2 · Datos</a><a href="#nivel-3">3 · Cajas</a><a href="#nivel-4">4 · Preguntar</a><a href="#nivel-5">5 · Decidir</a><a href="#nivel-6">6 · Y / O</a><a class="hot" href="#practica">Práctica: errores</a><a href="#machete">Machete</a>
+</div></nav>
+
+<header class="band hero" id="prologo">
+<svg class="flags" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 6 Q600 40 1200 6" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
+<g id="flagset"></g>
+</svg>
+<div class="wrap">
+<h1>Ludo y la kermés del club</h1>
+<div class="heroGrid">
+<div>
+<p class="lead">El sábado hay kermés en el club del barrio y a Sofi le tocó lo peor: atender la boletería de los juegos, el kiosco y la rifa. Todo al mismo tiempo.</p>
+<p>Imposible… salvo que la ayude Ludo, su robot. El problema es que Ludo hace todo <b>al pie de la letra</b>. Si le decís «atendé el kiosco», se queda quieto: ¿qué es atender? ¿Qué cobro? ¿Cuánto?</p>
+<p>Así que Sofi decide escribirle las instrucciones en <b>pseudocódigo</b>: castellano ordenado, con reglas fijas, que después prueba en <b>PSeInt</b>. Acompañala en 6 niveles. Al final hay una práctica para <b>cazar errores</b>, como en la prueba.</p>
+</div>
+<div class="pic" style="text-align:center">
+<div class="bubble">Algoritmo kermes_</div>
+<svg class="robot" viewBox="0 0 300 330" role="img" aria-label="Ludo, un robot azul con antena, gorro de kermés y pantalla con ojos amarillos">
+<ellipse cx="150" cy="316" rx="110" ry="12" fill="#000" opacity=".22"/>
+<line x1="150" y1="44" x2="150" y2="14" stroke="#10263d" stroke-width="6" stroke-linecap="round"/>
+<circle cx="150" cy="14" r="11" fill="#ff5a4e" stroke="#10263d" stroke-width="4"/>
+<rect x="62" y="42" width="176" height="128" rx="34" fill="#3776ab" stroke="#10263d" stroke-width="6"/>
+<rect x="70" y="50" width="160" height="22" rx="11" fill="#5b93c7" opacity=".7"/>
+<rect x="84" y="70" width="132" height="80" rx="20" fill="#10263d"/>
+<g class="blink"><rect x="104" y="92" width="26" height="30" rx="9" fill="#ffd43b"/><rect x="170" y="92" width="26" height="30" rx="9" fill="#ffd43b"/></g>
+<path d="M126 134 q24 14 48 0" fill="none" stroke="#ffd43b" stroke-width="6" stroke-linecap="round"/>
+<rect x="44" y="92" width="22" height="44" rx="10" fill="#ffd43b" stroke="#10263d" stroke-width="5"/>
+<rect x="234" y="92" width="22" height="44" rx="10" fill="#ffd43b" stroke="#10263d" stroke-width="5"/>
+<rect x="128" y="168" width="44" height="18" fill="#2a5a87" stroke="#10263d" stroke-width="5"/>
+<rect x="78" y="182" width="144" height="104" rx="26" fill="#3776ab" stroke="#10263d" stroke-width="6"/>
+<rect x="100" y="204" width="100" height="58" rx="10" fill="#fff" stroke="#10263d" stroke-width="4"/>
+<text x="150" y="226" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="15" fill="#0e5e57">BOLETERÍA</text>
+<text x="150" y="248" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="600" font-size="14" fill="#d83d33">$2000</text>
+<path d="M78 210 q-38 18 -30 62" fill="none" stroke="#10263d" stroke-width="16" stroke-linecap="round"/>
+<path d="M78 210 q-38 18 -30 62" fill="none" stroke="#3776ab" stroke-width="8" stroke-linecap="round"/>
+<path d="M222 210 q40 -6 46 -52" fill="none" stroke="#10263d" stroke-width="16" stroke-linecap="round"/>
+<path d="M222 210 q40 -6 46 -52" fill="none" stroke="#3776ab" stroke-width="8" stroke-linecap="round"/>
+<circle cx="48" cy="276" r="12" fill="#ffd43b" stroke="#10263d" stroke-width="5"/>
+<path d="M268 154 l-10 -40 l26 0 z" fill="#ffd43b" stroke="#10263d" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="268" cy="154" r="12" fill="#ffd43b" stroke="#10263d" stroke-width="5"/>
+<rect x="96" y="284" width="40" height="26" rx="10" fill="#10263d"/><rect x="164" y="284" width="40" height="26" rx="10" fill="#10263d"/>
+</svg>
+</div>
+</div>
+<div class="route" aria-label="Mapa de niveles">
+<a class="stop" href="#nivel-1"><b>1</b>La receta del pancho</a>
+<a class="stop" href="#nivel-2"><b>2</b>Entra, se procesa, sale</a>
+<a class="stop" href="#nivel-3"><b>3</b>Las cajas de Ludo</a>
+<a class="stop" href="#nivel-4"><b>4</b>Ludo pregunta y responde</a>
+<a class="stop" href="#nivel-5"><b>5</b>La boletería</a>
+<a class="stop" href="#nivel-6"><b>6</b>Lapicera negra Y roja</a>
+<a class="stop" href="#practica"><b style="background:#ff5a4e;color:#fff">!</b>Cazá los errores</a>
+</div>
+</div>
+</header>
+
+<!-- NIVEL 1 -->
+<section class="band" id="nivel-1"><div class="wrap">
+<div class="chap">
+<div class="story">
+<span class="tag">Nivel 1 · Algoritmo, pseudocódigo y PSeInt</span>
+<h2>La receta del pancho</h2>
+<p>Primer puesto: el de los panchos. Sofi le dijo a Ludo: «Hacé un pancho». Ludo parpadeó y contestó:</p>
+<p class="say ludo">No sé qué significa «hacé un pancho». Decime los pasos.</p>
+<p>Ludo no adivina. Necesita un <b>algoritmo</b>: una fórmula para resolver un problema. Es como una receta: pasos claros, en orden, que empiezan y terminan.</p>
+<p>Para escribirlo, Sofi usa <b>pseudocódigo</b>: la forma general de escribir algoritmos antes de programar. Es castellano, pero ordenado y sin vueltas.</p>
+<p>Y para probarlo usa <b>PSeInt</b>, un programa que entiende pseudocódigo y lo ejecuta. Así ve si el algoritmo funciona antes de pasarlo a un lenguaje como Python.</p>
+<p>Todo algoritmo en PSeInt tiene la misma forma: empieza con <code>Algoritmo</code> y un nombre, y termina con <code>FinAlgoritmo</code>. Las acciones van en el medio.</p>
+</div>
+<div class="lab">
+<h3>Laboratorio: armá la receta</h3>
+<p class="hint">Tocá los pasos en el orden en que Ludo los tiene que hacer. Después, que Ludo cocine.</p>
+<div class="pool" id="rPool"></div>
+<ol class="steps" id="rList" aria-live="polite"></ol>
+<div class="row"><button id="rGo">Que Ludo lo haga</button><button class="ghost" id="rReset">Empezar de nuevo</button></div>
+<div id="rOut" aria-live="polite"></div>
+</div>
+</div>
+<div class="below">
+<div><h3>La forma de todo algoritmo</h3>
+<pre class="ps">Algoritmo pancho
+    // acá van las acciones, una por línea
+    acción 1
+    acción 2
+    ...
+FinAlgoritmo</pre>
+<p class="hint">El nombre va todo junto, sin espacios: <code>pancho</code>, <code>viajeEnCole</code> o <code>viaje_en_cole</code>.</p></div>
+<div class="sum"><h3>En criollo</h3><ul>
+<li><b>Algoritmo:</b> fórmula (receta) para resolver un problema.</li>
+<li><b>Pseudocódigo:</b> el algoritmo escrito en castellano ordenado, antes de programar.</li>
+<li><b>PSeInt:</b> el programa que entiende pseudocódigo y lo ejecuta.</li>
+<li>El orden de los pasos importa: Ludo hace exactamente lo que dice, en el orden en que lo dice.</li>
+</ul></div>
+</div>
+</div></section>
+
+<!-- NIVEL 2 -->
+<section class="band alt" id="nivel-2"><div class="wrap">
+<div class="chap">
+<div class="story">
+<span class="tag">Nivel 2 · Datos de entrada, proceso y salida</span>
+<h2>Entra, se procesa, sale</h2>
+<p>Segundo puesto: el kiosco. Llega un nene y dice: «Quiero 3 gaseosas». Ludo necesita saber cuánto cobrarle. ¿Qué le falta?</p>
+<p>Sofi le explica que todo problema tiene tres partes:</p>
+<p class="say"><b>Entrada:</b> el dato que ingresa el usuario. Es lo que <i>él te tiene que dar</i>: cuántas gaseosas quiere.</p>
+<p class="say"><b>Proceso:</b> lo que hace el algoritmo con los datos de entrada para llegar al resultado: multiplicar cantidad por precio.</p>
+<p class="say"><b>Salida:</b> el resultado. Es lo que <i>vos le tenés que dar</i>: el total a pagar.</p>
+<p>Antes de escribir una sola línea, hacete tres preguntas: <b>¿qué me tienen que dar?</b>, <b>¿qué tengo que hacer?</b> y <b>¿qué tengo que mostrar?</b> Con eso, el algoritmo casi se escribe solo.</p>
+</div>
+<div class="lab">
+<h3>Laboratorio: ¿entrada, proceso o salida?</h3>
+<p class="hint">Elegí E, P o S para cada dato.</p>
+<div class="tabs" id="eTabs"><button aria-pressed="true" data-t="0">Kiosco</button><button class="ghost" aria-pressed="false" data-t="1">Promedio de notas</button><button class="ghost" aria-pressed="false" data-t="2">Rifa</button></div>
+<p id="eProb" style="font-weight:700"></p>
+<div class="cards" id="eCards"></div>
+</div>
+</div>
+<div class="below">
+<div><h3>El kiosco, en tres partes</h3>
+<table class="stack"><thead><tr><th>Parte</th><th>En el kiosco</th><th>En PSeInt</th></tr></thead><tbody>
+<tr><td data-l="Parte"><b>Entrada</b></td><td data-l="En el kiosco">cantidad de gaseosas y precio</td><td data-l="En PSeInt"><code>Leer cantidad</code></td></tr>
+<tr><td data-l="Parte"><b>Proceso</b></td><td data-l="En el kiosco">multiplicar</td><td data-l="En PSeInt"><code>total &lt;- cantidad * precio</code></td></tr>
+<tr><td data-l="Parte"><b>Salida</b></td><td data-l="En el kiosco">el total a pagar</td><td data-l="En PSeInt"><code>Escribir "Total: $", total</code></td></tr>
+</tbody></table></div>
+<div class="sum"><h3>En criollo</h3><ul>
+<li><b>Entrada</b> = lo que te tiene que dar el usuario.</li>
+<li><b>Proceso</b> = lo que hacés con esos datos.</li>
+<li><b>Salida</b> = lo que le tenés que dar vos.</li>
+</ul></div>
+</div>
+</div></section>
+
+<!-- NIVEL 3 -->
+<section class="band" id="nivel-3"><div class="wrap">
+<div class="chap">
+<div class="story">
+<span class="tag">Nivel 3 · Variables y tipos</span>
+<h2>Las cajas de Ludo</h2>
+<p>Para acordarse de la cantidad, del precio y del total, Ludo usa <b>variables</b>: cajas vacías con nombre que representan datos de la vida real.</p>
+<p>Pero Ludo es ordenado: antes de usar una caja, hay que <b>crearla</b> y decir qué tipo de cosa va a guardar. Eso se hace con <code>Definir</code>:</p>
+<pre class="ps">Definir edad Como Entero</pre>
+<p>Hay cuatro tipos:</p>
+<table class="stack"><thead><tr><th>Tipo</th><th>Qué guarda</th><th>Ejemplos</th></tr></thead><tbody>
+<tr><td data-l="Tipo"><code>Entero</code></td><td data-l="Qué guarda">número sin coma</td><td data-l="Ejemplos">13, 2026, -5</td></tr>
+<tr><td data-l="Tipo"><code>Real</code></td><td data-l="Qué guarda">número con coma decimal</td><td data-l="Ejemplos">1.75, 2500.5</td></tr>
+<tr><td data-l="Tipo"><code>Logico</code></td><td data-l="Qué guarda">verdadero o falso</td><td data-l="Ejemplos">Verdadero, Falso</td></tr>
+<tr><td data-l="Tipo"><code>Caracter</code></td><td data-l="Qué guarda">texto, entre comillas</td><td data-l="Ejemplos">"Sofi", "S", "15"</td></tr>
+</tbody></table>
+<p><span class="warn">Ojo con la coma:</span> en PSeInt la coma decimal se escribe con <b>punto</b>. Uno con setenta y cinco es <code>1.75</code>. Y como el punto es decimal, tres mil se escribe <code>3000</code>, no <code>3.000</code> (eso es 3).</p>
+<p>Las <b>comillas</b> convierten lo que tienen adentro en carácter: <code>15</code> es un número, <code>"15"</code> es texto. Y <code>//</code> anula la línea: sirve para escribir comentarios que PSeInt no ejecuta.</p>
+</div>
+<div class="lab">
+<h3>Laboratorio: ¿qué tipo de dato es?</h3>
+<p class="hint">Escribí un valor o tocá uno de los botones, y mirá qué hace Ludo con él.</p>
+<div class="row"><label for="tVal">Valor:</label><input type="text" id="tVal" value="13" autocomplete="off"></div>
+<div class="row" id="tPre"><button class="ghost" data-v="13">13</button><button class="ghost" data-v="1.75">1.75</button><button class="ghost" data-v="1,75">1,75</button><button class="ghost" data-v='"Sofi"'>"Sofi"</button><button class="ghost" data-v='"15"'>"15"</button><button class="ghost" data-v="Verdadero">Verdadero</button><button class="ghost" data-v="Sofi">Sofi</button></div>
+<div class="row" style="gap:18px;align-items:flex-start"><div class="box" id="tBox"><span>dato</span>13</div><div style="flex:1;min-width:12em;margin-top:22px"><span class="typeTag" id="tType">Entero</span><p id="tSay" style="margin-top:10px"></p></div></div>
+<pre class="ps" id="tDef"></pre>
+</div>
+</div>
+<div class="below">
+<div><h3>El código</h3>
+<pre class="ps">Algoritmo cajas
+    // creo las cajas antes de usarlas
+    Definir nombre Como Caracter
+    Definir edad, entradas Como Entero
+    Definir altura Como Real
+    Definir socio Como Logico
+FinAlgoritmo</pre></div>
+<div class="sum"><h3>Reglas para los nombres</h3><ul>
+<li>Sin espacios: <code>precioTotal</code> o <code>precio_total</code>.</li>
+<li>No empiezan con número: <code>nota1</code> sí, <code>1nota</code> no.</li>
+<li>Mejor sin tildes ni ñ.</li>
+<li>Siempre igual en todo el programa: para Ludo, <code>edad</code> y <code>edda</code> son dos cajas distintas.</li>
+<li>Varias cajas del mismo tipo se separan con coma.</li>
+</ul></div>
+</div>
+</div></section>
+
+<!-- NIVEL 4 -->
+<section class="band alt" id="nivel-4"><div class="wrap">
+<div class="chap">
+<div class="story">
+<span class="tag">Nivel 4 · Escribir, Leer y la flecha</span>
+<h2>Ludo pregunta y responde</h2>
+<p>Ahora sí, el kiosco. Para pedir un dato hacen falta tres pasos:</p>
+<p class="say">1. <code>Definir</code> la caja. 2. <code>Escribir "mensaje"</code> con la pregunta. 3. <code>Leer</code> la caja: Ludo espera que el cliente escriba algo y lo guarda ahí.</p>
+<p>Después viene el proceso, con la <b>flecha</b> <code>&lt;-</code>. Significa «guardá en la caja de la izquierda el resultado de la derecha»:</p>
+<pre class="ps">total &lt;- cantidad * precio</pre>
+<p>Las cuentas se hacen con <code>+</code>, <code>-</code>, <code>*</code> (por) y <code>/</code> (dividido), y los paréntesis mandan: <code>(a + b) / 2</code>.</p>
+<p>Para dar el resultado: <code>Escribir "tu resultado ", variable</code>. El texto va entre comillas, la variable sin comillas y se separan con <b>coma</b>. Un día Sofi probó con <code>+</code> y Ludo dijo:</p>
+<p class="say ludo">No puedo sumar un texto con un número.</p>
+<p>Otro detalle: <code>Escribir</code> pega todo sin espacios. Por eso el espacio se deja <b>adentro</b> de las comillas: <code>"Hola ", nombre</code>.</p>
+</div>
+<div class="lab">
+<h3>Laboratorio: Ludo atiende el kiosco</h3>
+<p class="hint">Escribí lo que va a contestar el cliente y avanzá paso a paso. Mirá qué línea ejecuta Ludo, qué pasa en las cajas y qué sale en pantalla.</p>
+<div class="row"><label for="kCant">Cantidad:</label><input type="text" id="kCant" value="3" autocomplete="off" style="width:6em"><label for="kPrec">Precio:</label><input type="text" id="kPrec" value="1500" autocomplete="off" style="width:7em"></div>
+<div class="lines" id="kLines" style="background:var(--code);color:#e8f0f8;border-radius:14px;padding:8px 0"></div>
+<div class="boxes" id="kBoxes"></div>
+<p id="kSay" class="say" style="margin-top:12px;min-height:3em"></p>
+<div class="out" id="kOut" aria-live="polite"></div>
+<div class="row"><button id="kNext">Paso siguiente</button><button class="ghost" id="kReset">Empezar de nuevo</button></div>
+</div>
+</div>
+<div class="below">
+<div><h3>Pedir y mostrar, en limpio</h3>
+<pre class="ps">// pedir un dato
+Definir nombreVariable Como Tipo
+Escribir "mensaje"
+Leer nombreVariable
+
+// dar un resultado
+Escribir "tu resultado ", variableResultado</pre></div>
+<div class="sum"><h3>En criollo</h3><ul>
+<li><code>Escribir</code> muestra. <code>Leer</code> pide y guarda.</li>
+<li><code>Leer</code> lleva el nombre de la caja, sin comillas.</li>
+<li><code>&lt;-</code> guarda a la izquierda: <code>caja &lt;- cuenta</code>.</li>
+<li>Texto y variable se separan con coma, nunca con <code>+</code>.</li>
+<li>Una variable entre comillas deja de ser variable: <code>"total"</code> muestra la palabra total.</li>
+</ul></div>
+</div>
+</div></section>
+
+<!-- NIVEL 5 -->
+<section class="band" id="nivel-5"><div class="wrap">
+<div class="chap">
+<div class="story">
+<span class="tag">Nivel 5 · Si, Entonces, SiNo</span>
+<h2>La boletería</h2>
+<p>En la boletería de los juegos, el precio depende de la edad. Ludo tiene que <b>decidir</b>, y para eso usa <code>Si</code>. Primero, cómo se compara:</p>
+<table class="stack"><thead><tr><th>Signo</th><th>Significa</th><th>Ejemplo</th></tr></thead><tbody>
+<tr><td data-l="Signo"><code>&gt;</code> <code>&lt;</code></td><td data-l="Significa">mayor, menor</td><td data-l="Ejemplo"><code>edad &lt; 4</code></td></tr>
+<tr><td data-l="Signo"><code>&gt;=</code> <code>&lt;=</code></td><td data-l="Significa">mayor o igual, menor o igual</td><td data-l="Ejemplo"><code>edad &gt;= 18</code></td></tr>
+<tr><td data-l="Signo"><code>=</code> <code>&lt;&gt;</code></td><td data-l="Significa">igual, distinto</td><td data-l="Ejemplo"><code>socio = "S"</code></td></tr>
+</tbody></table>
+<p><b>Una condición.</b> Si se cumple, hace algo; si no, sigue de largo:</p>
+<pre class="ps">Si condición1 Entonces
+    acción1
+FinSi</pre>
+<p><b>Dos caminos.</b> <code>SiNo</code> quiere decir «si no se cumple lo de arriba». Por ejemplo, ¿mayor o menor de edad?</p>
+<pre class="ps">Si edad &gt;= 18 Entonces
+    Escribir "Es mayor de edad"
+SiNo  // no (edad &gt;= 18), o sea, edad &lt; 18
+    Escribir "Es menor de edad"
+FinSi</pre>
+<p><span class="warn">SiNo va solo, sin condición.</span> Si querés anotar cuál es, ponela como comentario, como en el ejemplo.</p>
+<p><b>Tres caminos.</b> Se pone un Si adentro del SiNo. Cada Si se cierra con su propio FinSi. Probalo en el laboratorio.</p>
+</div>
+<div class="lab">
+<h3>Laboratorio: la boletería de Ludo</h3>
+<p class="hint">Menores de 4 no pagan. De 4 a 12, entrada infantil. De 13 en adelante, entrada general. Mové la edad.</p>
+<div class="row"><label for="bAge">Edad: <b id="bAgeTxt" class="big" style="font:700 30px Fredoka,sans-serif">8</b> años</label></div>
+<input type="range" id="bAge" min="0" max="20" value="8" aria-label="Edad">
+<svg class="flow" viewBox="0 0 380 330" role="img" aria-label="Diagrama de flujo de la boletería">
+<defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="currentColor"/></marker></defs>
+<g style="color:var(--ink)">
+<path class="ar" d="M110 40 V62" marker-end="url(#arw)"/>
+<path class="ar" d="M175 100 H232" marker-end="url(#arw)"/>
+<path class="ar" d="M110 138 V176" marker-end="url(#arw)"/>
+<path class="ar" d="M175 214 H232" marker-end="url(#arw)"/>
+<path class="ar" d="M110 252 V280" marker-end="url(#arw)"/>
+</g>
+<rect class="nd" x="45" y="6" width="130" height="34" rx="17"/><text x="110" y="23">Leer edad</text>
+<polygon class="nd" id="fd1" points="110,62 175,100 110,138 45,100"/><text x="110" y="100">edad &lt; 4</text>
+<text class="lb" x="200" y="90">V</text><text class="lb" x="122" y="158">F</text>
+<rect class="nd" id="fo1" x="234" y="80" width="140" height="40" rx="10"/><text x="304" y="100">No paga</text>
+<polygon class="nd" id="fd2" points="110,176 175,214 110,252 45,214"/><text x="110" y="214">edad &lt;= 12</text>
+<text class="lb" x="200" y="204">V</text><text class="lb" x="122" y="268">F</text>
+<rect class="nd" id="fo2" x="234" y="194" width="140" height="40" rx="10"/><text x="304" y="214">Infantil $2000</text>
+<rect class="nd" id="fo3" x="40" y="282" width="140" height="40" rx="10"/><text x="110" y="302">General $3500</text>
+</svg>
+<div class="lines" id="bLines" style="background:var(--code);color:#e8f0f8;border-radius:14px;padding:8px 0;margin-top:10px"></div>
+<p id="bSay" class="say" style="margin-top:12px"></p>
+</div>
+</div>
+<div class="below">
+<div><h3>Tres caminos, en PSeInt</h3>
+<pre class="ps">Si condición1 Entonces
+    acción1
+SiNo  // no condición1: puede ser condición2 o condición3
+    Si condición2 Entonces
+        acción2
+    SiNo  // no condición2: entonces es condición3
+        acción3
+    FinSi
+FinSi</pre></div>
+<div class="sum"><h3>En criollo</h3><ul>
+<li>Después de la condición va <code>Entonces</code>.</li>
+<li><code>SiNo</code> va solo: ya significa «lo contrario».</li>
+<li>Un <code>FinSi</code> por cada <code>Si</code>.</li>
+<li>Para revisar un Si, probá los bordes: ¿qué pasa con 3, con 4, con 12 y con 13?</li>
+</ul></div>
+</div>
+</div></section>
+
+<!-- NIVEL 6 -->
+<section class="band alt" id="nivel-6"><div class="wrap">
+<div class="chap">
+<div class="story">
+<span class="tag">Nivel 6 · Y / O</span>
+<h2>Lapicera negra Y roja</h2>
+<p>El lunes hay prueba, y la profe avisó: «Van a usar lapicera negra <b>Y</b> roja». Esa Y quiere decir que hacen falta <b>las dos</b>. Si hubiera dicho «negra <b>O</b> roja», alcanzaba con <b>una</b>.</p>
+<p>En PSeInt pasa lo mismo cuando juntás dos condiciones:</p>
+<p class="say"><code>Y</code>: es verdadero solo si se cumplen las dos.<br><code>O</code>: es verdadero si se cumple al menos una.</p>
+<p>Ahora volvé a la boletería. La entrada infantil es para «de 4 a 12». En matemática se escribe 4 ≤ edad ≤ 12, pero <span class="warn">en PSeInt no se puede encadenar</span>. Hay que partirlo en dos condiciones unidas con Y:</p>
+<pre class="ps">Si edad &gt;= 4 Y edad &lt;= 12 Entonces</pre>
+<p>Y un detalle: <code>&lt;=</code> ya trae un «o» adentro. «Menor o igual a 4» es lo mismo que «menor que 4 O igual a 4».</p>
+</div>
+<div class="lab">
+<h3>Laboratorio: las lapiceras</h3>
+<p class="hint">Tocá las lapiceras para tenerlas o no tenerlas.</p>
+<div class="pens">
+<button class="pen" id="pN" aria-pressed="true"><svg viewBox="0 0 46 20" aria-hidden="true"><rect x="1" y="5" width="34" height="10" rx="3" fill="#10263d"/><path d="M35 5 L45 10 L35 15z" fill="#10263d"/></svg>Negra</button>
+<button class="pen" id="pR" aria-pressed="false"><svg viewBox="0 0 46 20" aria-hidden="true"><rect x="1" y="5" width="34" height="10" rx="3" fill="#d83d33"/><path d="M35 5 L45 10 L35 15z" fill="#d83d33"/></svg>Roja</button>
+</div>
+<div class="lamps"><div class="lamp" id="lY"><code>negra Y roja</code><b></b></div><div class="lamp" id="lO"><code>negra O roja</code><b></b></div></div>
+<p id="pSay" class="say"></p>
+<hr style="border:0;border-top:2px dashed var(--line);margin:18px 0">
+<h3>Laboratorio: ¿está entre 4 y 12?</h3>
+<div class="row"><label for="rAge">Edad: <b id="rAgeTxt" style="font:700 26px Fredoka,sans-serif">8</b></label></div>
+<input type="range" id="rAge" min="0" max="20" value="8" aria-label="Edad">
+<div class="lamps"><div class="lamp" id="r1"><code>edad &gt;= 4</code><b></b></div><div class="lamp" id="r2"><code>edad &lt;= 12</code><b></b></div></div>
+<div class="lamp" id="r3"><code>edad &gt;= 4 Y edad &lt;= 12</code><b></b></div>
+</div>
+</div>
+<div class="below">
+<div><h3>La tabla de Y y O</h3>
+<table><thead><tr><th>negra</th><th>roja</th><th>negra Y roja</th><th>negra O roja</th></tr></thead><tbody>
+<tr><td>Verdadero</td><td>Verdadero</td><td><b>Verdadero</b></td><td><b>Verdadero</b></td></tr>
+<tr><td>Verdadero</td><td>Falso</td><td>Falso</td><td><b>Verdadero</b></td></tr>
+<tr><td>Falso</td><td>Verdadero</td><td>Falso</td><td><b>Verdadero</b></td></tr>
+<tr><td>Falso</td><td>Falso</td><td>Falso</td><td>Falso</td></tr>
+</tbody></table></div>
+<div class="sum"><h3>En criollo</h3><ul>
+<li><code>Y</code> = hacen falta las dos.</li>
+<li><code>O</code> = alcanza con una.</li>
+<li>Un rango se escribe con Y: <code>edad &gt;= 4 Y edad &lt;= 12</code>.</li>
+<li>Para comparar con un texto, el texto va entre comillas: <code>negra = "S"</code>.</li>
+</ul></div>
+</div>
+</div></section>
+
+<!-- PRÁCTICA -->
+<section class="band prac" id="practica"><div class="wrap">
+<h2>Práctica: cazá los errores</h2>
+<p>Como en la prueba: cada programa tiene <b>5 errores</b>, uno por línea. Leé la consigna, encontralos y después revisá. Cada solución explica qué estaba mal y cómo se corrige, así que podés practicar solo.</p>
+<div class="method">
+<div><b>1 · ¿Está bien escrito?</b>Escribir, Leer, Entonces, SiNo, FinSi, FinAlgoritmo. Comillas que cierran, comas, <code>//</code>, decimales con punto.</div>
+<div><b>2 · ¿Nombres y tipos?</b>Cada variable definida, con el mismo nombre siempre y el tipo que corresponde al dato.</div>
+<div><b>3 · ¿Hace lo que pide?</b>Probalo con números: cuentas, &gt; o &gt;=, Y u O, y cada mensaje en su camino.</div>
+</div>
+<h3 style="color:#fff">Los 4 tipos de error</h3>
+<div class="kinds">
+<div><b style="color:#ffd43b">Escritura</b>PSeInt no entiende la orden: <code>Escrbir</code>, falta <code>Entonces</code>, comillas sin cerrar, falta una coma, <code>0,9</code>, comentario sin <code>//</code>.</div>
+<div><b style="color:#7dcfff">Variable</b>Un nombre que no existe o una caja vacía: <code>edda</code> en vez de <code>edad</code>, <code>Escribir</code> en vez de <code>Leer</code>, texto sin comillas.</div>
+<div><b style="color:#ff9e64">Tipo de dato</b>El dato no coincide con el tipo: 7.5 en un Entero, <code>"500"</code> en un Real, texto <code>+</code> número, <code>4 &lt;= edad &lt;= 12</code>.</div>
+<div><b style="color:#9ece6a">Lógica</b>Corre, pero hace otra cosa: <code>&gt;</code> en vez de <code>&gt;=</code>, O en vez de Y, + en vez de *, mensajes cambiados, <code>3.000</code>.</div>
+</div>
+<div class="meter" aria-hidden="true"><div id="bar"></div></div>
+<div style="font-weight:800" id="meterTxt"></div>
+</div></section>
+<div class="tools"><div class="toolRow" id="tools">
+<button class="chip" data-f="0" aria-pressed="true">Todos</button><button class="chip" data-f="1" aria-pressed="false">Bloque 1</button><button class="chip" data-f="2" aria-pressed="false">Bloque 2</button><button class="chip" data-f="3" aria-pressed="false">Bloque 3</button><button class="chip" data-f="4" aria-pressed="false">Simulacro</button>
+<label class="tog"><input type="checkbox" id="pend"> Solo los que me faltan</label>
+</div></div>
+<section class="band" style="padding-top:28px"><div class="wrap" id="list"></div></section>
+
+<!-- MACHETE -->
+<section class="band alt" id="machete"><div class="wrap">
+<h2>Machete para repasar</h2>
+<p>Usalo como lista de control: en la prueba, leé el programa una vez por cada punto.</p>
+<ol class="checks">
+<li>Empieza con <code>Algoritmo nombre</code> (sin espacios) y termina con <code>FinAlgoritmo</code>.</li>
+<li>Cada variable se define antes de usarla: <code>Definir nombre Como Tipo</code>.</li>
+<li>El tipo coincide con el dato: <b>Entero</b> sin coma, <b>Real</b> con decimales, <b>Caracter</b> texto, <b>Logico</b> Verdadero o Falso.</li>
+<li>El nombre de cada variable es igual en todo el programa.</li>
+<li>Varias variables en un <code>Definir</code> o un <code>Leer</code> se separan con coma.</li>
+<li>Los textos van entre comillas, y las comillas se cierran.</li>
+<li>Las variables van sin comillas.</li>
+<li>Para pedir un dato: <code>Escribir "mensaje"</code> y después <code>Leer variable</code>.</li>
+<li>Para mostrar: <code>Escribir "texto ", variable</code>, con coma, nunca con <code>+</code>.</li>
+<li>La flecha guarda a la izquierda: <code>caja &lt;- cuenta</code>.</li>
+<li>Decimales con punto (<code>2.5</code>); los miles sin punto (<code>3000</code>).</li>
+<li>Los paréntesis mandan: <code>(a + b + c) / 3</code>.</li>
+<li><code>Si condición Entonces</code> … <code>SiNo</code> … <code>FinSi</code>. SiNo va sin condición. Un FinSi por cada Si.</li>
+<li>Rangos con Y: <code>edad &gt;= 4 Y edad &lt;= 12</code>. No se encadena.</li>
+<li><b>Y</b> = hacen falta las dos. <b>O</b> = alcanza con una.</li>
+<li>Comentarios con <code>//</code>.</li>
+<li>Probá los bordes con un número: si dice «18 o más», ¿qué pasa con 18? ¿Y con 17?</li>
+</ol>
+<h3>Lo mismo en Python</h3>
+<table class="stack"><thead><tr><th>PSeInt</th><th>Python</th></tr></thead><tbody>
+<tr><td data-l="PSeInt"><code>Escribir "Hola ", nombre</code></td><td data-l="Python"><code>print("Hola", nombre)</code></td></tr>
+<tr><td data-l="PSeInt"><code>Leer edad</code></td><td data-l="Python"><code>edad = int(input())</code></td></tr>
+<tr><td data-l="PSeInt"><code>total &lt;- a * b</code></td><td data-l="Python"><code>total = a * b</code></td></tr>
+<tr><td data-l="PSeInt"><code>Si … Entonces</code> / <code>SiNo</code> / <code>FinSi</code></td><td data-l="Python"><code>if …:</code> / <code>else:</code> / (la sangría)</td></tr>
+<tr><td data-l="PSeInt"><code>SiNo</code> + <code>Si</code> adentro</td><td data-l="Python"><code>elif …:</code></td></tr>
+<tr><td data-l="PSeInt"><code>=</code> y <code>&lt;&gt;</code></td><td data-l="Python"><code>==</code> y <code>!=</code></td></tr>
+<tr><td data-l="PSeInt"><code>Y</code> / <code>O</code></td><td data-l="Python"><code>and</code> / <code>or</code></td></tr>
+<tr><td data-l="PSeInt"><code>// comentario</code></td><td data-l="Python"><code># comentario</code></td></tr>
+</tbody></table>
+<div class="row noprint"><button id="printM">Imprimir el machete</button><a class="btn-link" href="https://astrinsc.github.io/python/LudoaprendePython.html" style="font-weight:800;padding:10px 4px">Ir a «Ludo aprende Python»</a></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p><b>Autora:</b> Esp. Ing. Astri Edith Andrada Tivani</p>
+<p>© 2026 Astri Edith Andrada Tivani. Este material se puede usar y modificar <b>solo con permiso previo de la autora</b>.</p>
+<p style="margin:0">Ante cualquier duda, escribí a <a href="mailto:astriandrada@gmail.com">astriandrada@gmail.com</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* resaltado de PSeInt */
+const KW='Algoritmo|FinAlgoritmo|Definir|Como|Escribir|Leer|Si|Entonces|SiNo|FinSi|Y|O|Verdadero|Falso';
+const TY='Entero|Real|Logico|Caracter';
+const re=new RegExp(`(//.*$)|("[^"\\n]*")|(&lt;-)|\\b(${KW})\\b|\\b(${TY})\\b|\\b(\\d+(?:\\.\\d+)?)\\b`,'gmi');
+const hl=src=>esc(src).replace(re,(m,c,s,a,k,t,n)=>c?`<span class="c">${c}</span>`:s?`<span class="s">${s}</span>`:a?`<span class="a">${a}</span>`:k?`<span class="k">${k}</span>`:t?`<span class="b">${t}</span>`:`<span class="n">${n}</span>`);
+document.querySelectorAll('pre.ps').forEach(p=>{p.innerHTML=hl(p.textContent)});
+
+/* banderines */
+{const cols=['#ffd43b','#ff5a4e','#7ee0a6','#7db7ec','#ffffff','#ff9e64'];let g='';
+for(let i=0;i<24;i++){const x=i*50+12,t=i/23,y=6+34*4*t*(1-t)*1.0;g+=`<path d="M${x} ${y} l26 0 l-13 ${22}z" fill="${cols[i%cols.length]}" opacity=".95"/>`}
+$('flagset').innerHTML=g}
+
+/* NIVEL 1: receta */
+{const S=[['A','Calentar la salchicha'],['B','Abrir el pan'],['C','Poner la salchicha dentro del pan'],['D','Ponerle papas pay'],['E','Entregar el pancho']];
+const order=['D','B','E','A','C'];let pick=[];
+const draw=()=>{$('rPool').innerHTML=order.map(k=>{const s=S.find(x=>x[0]===k);return`<button data-k="${k}" ${pick.includes(k)?'disabled':''}>${s[1]}</button>`}).join('');
+$('rList').innerHTML=pick.map(k=>`<li>${S.find(x=>x[0]===k)[1]}</li>`).join('')};
+$('rPool').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;pick.push(b.dataset.k);$('rOut').innerHTML='';draw()});
+$('rReset').addEventListener('click',()=>{pick=[];$('rOut').innerHTML='';draw()});
+$('rGo').addEventListener('click',()=>{const i=k=>pick.indexOf(k);let ok=false,m;
+if(pick.length<5)m='Faltan pasos. Ludo no adivina: si no está escrito, no lo hace.';
+else if(i('C')<i('B'))m='Ludo intentó meter la salchicha en un pan que todavía estaba cerrado. Salchicha al piso.';
+else if(i('C')<i('A'))m='Ludo puso la salchicha cruda en el pan. Cuando quiso calentarla, ya no estaba en la olla.';
+else if(i('D')<i('C'))m='Ludo le tiró papas pay al pan vacío y después aplastó todo con la salchicha.';
+else if(i('E')!==4)m='Ludo entregó el pancho… y después siguió cocinando en el aire.';
+else{ok=true;m='¡Pancho perfecto! Eso es un algoritmo: pasos claros, en orden, con un principio y un final.'}
+$('rOut').innerHTML=`<div class="verdict ${ok?'':'no'}">${m}</div>`});
+draw()}
+
+/* NIVEL 2: E/P/S */
+{const P=[
+{q:'Un cliente quiere gaseosas. ¿Cuánto tiene que pagar?',c:[['La cantidad de gaseosas','E','La dice el cliente: te la tiene que dar él.'],['El precio de cada gaseosa','E','Es un dato que necesitás para calcular.'],['Multiplicar cantidad por precio','P','Es lo que hace el algoritmo con los datos.'],['El total a pagar','S','Es el resultado que le das al cliente.']]},
+{q:'¿Cuál es mi promedio con tres notas?',c:[['Las tres notas','E','Te las tiene que dar el usuario.'],['Sumar las notas y dividir por 3','P','Es la cuenta que hace el algoritmo.'],['El promedio','S','Es lo que le mostrás al usuario.']]},
+{q:'Cada número de la rifa cuesta $500. ¿Cuánto juntaste?',c:[['Cuántos números vendiste','E','Lo tiene que decir el usuario.'],['Multiplicar los vendidos por 500','P','Es el proceso: usa la entrada para llegar al resultado.'],['La plata juntada','S','Es el resultado que se muestra.']]}];
+const N={E:'Entrada',P:'Proceso',S:'Salida'};
+const show=t=>{$('eProb').textContent=P[t].q;$('eCards').innerHTML=P[t].c.map((c,i)=>`<div class="eps"><p>${c[0]}</p><div class="row">${['E','P','S'].map(x=>`<button class="ghost" data-c="${t}-${i}" data-x="${x}" aria-label="${N[x]}">${x}</button>`).join('')}</div><small id="e${t}-${i}"></small></div>`).join('');
+document.querySelectorAll('#eTabs button').forEach(b=>{const on=+b.dataset.t===t;b.setAttribute('aria-pressed',on);b.classList.toggle('ghost',!on)})};
+$('eTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)show(+b.dataset.t)});
+$('eCards').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const[t,i]=b.dataset.c.split('-').map(Number),c=P[t].c[i],ok=b.dataset.x===c[1];
+b.parentElement.querySelectorAll('button').forEach(x=>x.className='ghost');b.className=ok?'right':'wrong';
+$('e'+b.dataset.c).textContent=(ok?'¡Bien! ':'No: es '+N[c[1]]+'. ')+c[2]});
+show(0)}
+
+/* NIVEL 3: tipos */
+{const box=$('tBox'),ty=$('tType'),say=$('tSay'),def=$('tDef');
+const judge=v=>{v=v.trim();
+if(/^-?\d+$/.test(v))return['Entero','Un número sin coma. La caja es Entero.',`Definir entradas Como Entero\nentradas <- ${v}`];
+if(/^-?\d+\.\d+$/.test(v))return['Real','Un número con decimales. La caja es Real. En PSeInt la coma decimal se escribe con punto, como acá.',`Definir altura Como Real\naltura <- ${v}`];
+if(/^-?\d+,\d+$/.test(v))return['¡Error!','En PSeInt la coma decimal se escribe con punto: '+v.replace(',','.')+'. Con coma, Ludo no entiende el número.','',1];
+if(/^".*"$/.test(v))return['Caracter','Está entre comillas, así que es texto (carácter), aunque adentro haya números. Con un texto no se pueden hacer cuentas.',`Definir nombre Como Caracter\nnombre <- ${v}`];
+if(/^(verdadero|falso)$/i.test(v))return['Logico','Solo puede ser Verdadero o Falso. La caja es Logico.',`Definir socio Como Logico\nsocio <- ${v}`];
+if(/^[A-Za-z_][\w]*$/.test(v))return['¿Variable?',`Sin comillas, Ludo cree que ${v} es el nombre de una caja y la busca. Si es un texto, ponelo entre comillas: "${v}".`,'',1];
+if(/^\d/.test(v))return['¡Error!','Eso no es un número válido para PSeInt.','',1];
+return['¿Comillas?','Si es un texto, va entre comillas. Si es un número, va sin espacios ni letras.','',1]};
+const upd=()=>{const v=$('tVal').value,r=judge(v);box.childNodes[1].textContent=v||' ';ty.textContent=r[0];ty.classList.toggle('bad',!!r[3]);say.textContent=r[1];def.style.display=r[2]?'':'none';def.innerHTML=hl(r[2])};
+$('tVal').addEventListener('input',upd);
+$('tPre').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;$('tVal').value=b.dataset.v;upd()});
+upd()}
+
+/* NIVEL 4: kiosco paso a paso */
+{const L=['Algoritmo kiosco','    Definir cantidad Como Entero','    Definir precio, total Como Real','    Escribir "¿Cuántas gaseosas querés?"','    Leer cantidad','    Escribir "¿Cuánto sale cada una?"','    Leer precio','    total <- cantidad * precio','    Escribir "Tenés que pagar $", total','FinAlgoritmo'];
+let pc=-1,boxes={},out=[],dead=false;
+const fmt=x=>Number.isInteger(x)?String(x):String(+x.toFixed(4));
+const SAY=['Empieza el algoritmo «kiosco».','Ludo crea una caja vacía llamada cantidad, para números enteros.','Crea dos cajas más, precio y total, para números con decimales.','Ludo muestra la pregunta en pantalla.','Ludo espera que el cliente escriba la cantidad y la guarda en la caja cantidad.','Muestra la segunda pregunta.','Espera el precio y lo guarda en la caja precio.','Hace la cuenta con lo que hay en las cajas y guarda el resultado en total.','Muestra el texto y, pegado, lo que hay en la caja total.','Fin. Ludo terminó de atender.'];
+const render=()=>{$('kLines').innerHTML=L.map((l,i)=>`<div class="${i===pc?'on':pc>=0&&i>pc?'off':''}">${hl(l)}</div>`).join('');
+$('kBoxes').innerHTML=Object.entries(boxes).map(([k,v])=>`<div class="box ${v===null?'empty':''}"><span>${k}</span>${v===null?'vacía':esc(v)}</div>`).join('');
+$('kOut').innerHTML=out.join('\n')||'<span style="opacity:.6">(la pantalla de PSeInt)</span>'};
+const step=()=>{if(dead||pc>=L.length-1)return;pc++;let say=SAY[pc];
+if(pc===1)boxes.cantidad=null;
+if(pc===2){boxes.precio=null;boxes.total=null}
+if(pc===3)out.push('¿Cuántas gaseosas querés?');
+if(pc===5)out.push('¿Cuánto sale cada una?');
+if(pc===4){const v=$('kCant').value.trim();out.push(`<span class="in">&gt; ${esc(v)}</span>`);
+if(!/^-?\d+$/.test(v)){dead=true;say=/^\d+[.,]\d+$/.test(v)?`¡Error! cantidad es Entero y le diste ${v}. Una caja Entero no acepta decimales.`:`¡Error! cantidad es Entero y «${v}» no es un número entero.`;out.push(`<span class="err">ERROR: se esperaba un número entero</span>`)}else boxes.cantidad=v}
+if(pc===6){const v=$('kPrec').value.trim();out.push(`<span class="in">&gt; ${esc(v)}</span>`);
+if(/^\d+,\d+$/.test(v)){dead=true;say=`¡Error! En PSeInt los decimales van con punto: ${v.replace(',','.')}.`;out.push(`<span class="err">ERROR: se esperaba un número</span>`)}
+else if(!/^-?\d+(\.\d+)?$/.test(v)){dead=true;say=`¡Error! precio es Real y «${v}» no es un número.`;out.push(`<span class="err">ERROR: se esperaba un número</span>`)}else boxes.precio=v}
+if(pc===7)boxes.total=fmt(+boxes.cantidad*+boxes.precio);
+if(pc===8)out.push('Tenés que pagar $'+boxes.total);
+$('kSay').textContent=say;render()};
+const reset=()=>{pc=-1;boxes={};out=[];dead=false;$('kSay').textContent='Tocá «Paso siguiente» para que Ludo ejecute la primera línea.';render()};
+$('kNext').addEventListener('click',step);$('kReset').addEventListener('click',reset);
+['kCant','kPrec'].forEach(id=>$(id).addEventListener('change',reset));
+reset()}
+
+/* NIVEL 5: boletería */
+{const L=['Si edad < 4 Entonces','    Escribir "No paga"','SiNo','    Si edad <= 12 Entonces','        Escribir "Infantil: $2000"','    SiNo','        Escribir "General: $3500"','    FinSi','FinSi'];
+const upd=()=>{const e=+$('bAge').value;$('bAgeTxt').textContent=e;
+const c1=e<4,c2=e<=12;let on;
+if(c1)on=[0,1,8];else if(c2)on=[0,2,3,4,7,8];else on=[0,2,3,5,6,7,8];
+$('bLines').innerHTML=L.map((l,i)=>`<div class="${on.includes(i)?'on':'off'}">${hl(l)}</div>`).join('');
+['fd1','fd2','fo1','fo2','fo3'].forEach(id=>$(id).classList.remove('on'));
+$('fd1').classList.add('on');if(c1)$('fo1').classList.add('on');else{$('fd2').classList.add('on');$(c2?'fo2':'fo3').classList.add('on')}
+$('bSay').innerHTML=`<code>edad &lt; 4</code> es <b>${c1?'Verdadero':'Falso'}</b>`+(c1?'. Ludo entra por el primer camino: no paga.':`, así que Ludo va al SiNo. Ahí, <code>edad &lt;= 12</code> es <b>${c2?'Verdadero':'Falso'}</b>: ${c2?'entrada infantil.':'entrada general.'}`)};
+$('bAge').addEventListener('input',upd);upd()}
+
+/* NIVEL 6: Y / O */
+{const lamp=(id,v)=>{const l=$(id);l.className='lamp '+(v?'v':'f');l.querySelector('b').textContent=v?'Verdadero':'Falso'};
+const upd=()=>{const n=$('pN').getAttribute('aria-pressed')==='true',r=$('pR').getAttribute('aria-pressed')==='true';lamp('lY',n&&r);lamp('lO',n||r);
+$('pSay').textContent=n&&r?'Tenés las dos: se cumplen Y y O.':n||r?'Tenés una sola: alcanza para O, pero no para Y.':'No tenés ninguna: ni Y ni O.'};
+['pN','pR'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');upd()}));
+const rng=()=>{const e=+$('rAge').value;$('rAgeTxt').textContent=e;lamp('r1',e>=4);lamp('r2',e<=12);lamp('r3',e>=4&&e<=12)};
+$('rAge').addEventListener('input',rng);upd();rng()}
+
+/* machete */
+$('printM').addEventListener('click',()=>{document.body.classList.add('solo-machete');try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove('solo-machete'),500)});
+
+/* PRÁCTICA */
+{
+const DATA={"progs": [{"id": "1", "b": 1, "t": "Saludo con edad", "cons": "Pide el nombre y la edad, y muestra: «Hola Sofi, el año que viene vas a tener 14 años».", "lines": ["Algoritmo saludo", "    Definir nombre Como Entero", "    Definir edad, proxima Como Entero", "    Escribir \"¿Cómo te llamás?", "    Leer nombre", "    Escribir \"¿Cuántos años tenés?\"", "    Leer edda", "    proxima <- edad", "    Escribir \"Hola \", nombre, \", el año que viene vas a tener \", \"proxima\", \" años\"", "FinAlgoritmo"], "fixed": ["Algoritmo saludo", "    Definir nombre Como Caracter", "    Definir edad, proxima Como Entero", "    Escribir \"¿Cómo te llamás?\"", "    Leer nombre", "    Escribir \"¿Cuántos años tenés?\"", "    Leer edad", "    proxima <- edad + 1", "    Escribir \"Hola \", nombre, \", el año que viene vas a tener \", proxima, \" años\"", "FinAlgoritmo"], "pista": "Hay 1 error de escritura, 1 de variable, 1 de tipo de dato y 2 de lógica.", "bugs": [{"n": 2, "label": "Error de tipo de dato", "exp": "Un nombre es texto, así que la variable tiene que ser Caracter. Si la definís como Entero y alguien escribe «Sofi», PSeInt da error porque esperaba un número.", "bad": "    Definir nombre Como Entero", "good": "    Definir nombre Como Caracter"}, {"n": 4, "label": "Error de escritura", "exp": "Las comillas se abren y se cierran. Acá falta la comilla del final, entonces PSeInt no sabe dónde termina el mensaje.", "bad": "    Escribir \"¿Cómo te llamás?", "good": "    Escribir \"¿Cómo te llamás?\""}, {"n": 7, "label": "Error de variable", "exp": "La variable que definiste es edad. edda es otro nombre, que nunca se definió, y la caja edad se queda vacía: después no hay edad para sumarle 1.", "bad": "    Leer edda", "good": "    Leer edad"}, {"n": 8, "label": "Error de lógica", "exp": "Para saber la edad del año que viene hay que sumarle 1. Así como está, guarda la misma edad y el mensaje dice 13 en vez de 14.", "bad": "    proxima <- edad", "good": "    proxima <- edad + 1"}, {"n": 9, "label": "Error de lógica", "exp": "proxima está entre comillas, entonces se convierte en texto y en pantalla sale la palabra «proxima» en vez del número. Las variables se escriben sin comillas.", "bad": "    Escribir \"Hola \", nombre, \", el año que viene vas a tener \", \"proxima\", \" años\"", "good": "    Escribir \"Hola \", nombre, \", el año que viene vas a tener \", proxima, \" años\""}]}, {"id": "2", "b": 1, "t": "Viajes en colectivo", "cons": "Pide cuántos viajes hacés por semana y cuánto sale el boleto. Muestra cuánta plata gastás por semana (viajes × precio).", "lines": ["Algoritmo viaje en cole", "    Definir viajes Como Entero", "    Definir precio total Como Real", "    Escribir \"¿Cuántos viajes hacés por semana?\"", "    Escribir viajes", "    Escribir \"¿Cuánto sale el boleto?\"", "    Leer precio", "    total <- viajes + precio", "    Escribir \"Por semana gastás $\", totl", "FinAlgoritmo"], "fixed": ["Algoritmo viaje", "    Definir viajes Como Entero", "    Definir precio, total Como Real", "    Escribir \"¿Cuántos viajes hacés por semana?\"", "    Leer viajes", "    Escribir \"¿Cuánto sale el boleto?\"", "    Leer precio", "    total <- viajes * precio", "    Escribir \"Por semana gastás $\", total", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 2 de variable y 1 de lógica.", "bugs": [{"n": 1, "label": "Error de escritura", "exp": "El nombre del algoritmo va todo junto, sin espacios. Podés escribir viajeEnCole o viaje_en_cole.", "bad": "Algoritmo viaje en cole", "good": "Algoritmo viaje"}, {"n": 3, "label": "Error de escritura", "exp": "Para definir dos variables en la misma línea, se separan con coma: precio, total. Sin la coma, PSeInt lee «precio total» como un solo nombre con espacio, y eso no se puede.", "bad": "    Definir precio total Como Real", "good": "    Definir precio, total Como Real"}, {"n": 5, "label": "Error de variable", "exp": "Para pedir un dato se usa Leer. Escribir sirve para mostrar. Como la caja viajes todavía está vacía, no hay nada para mostrar y PSeInt da error.", "bad": "    Escribir viajes", "good": "    Leer viajes"}, {"n": 8, "label": "Error de lógica", "exp": "Si hacés 10 viajes de $1250.5, gastás 10 × 1250.5. Hay que multiplicar, no sumar.", "bad": "    total <- viajes + precio", "good": "    total <- viajes * precio"}, {"n": 9, "label": "Error de variable", "exp": "La variable se llama total. totl no existe: nunca se definió.", "bad": "    Escribir \"Por semana gastás $\", totl", "good": "    Escribir \"Por semana gastás $\", total"}]}, {"id": "3", "b": 1, "t": "Promedio de tres notas", "cons": "Pide tres notas (pueden tener decimales, como 7.5) y muestra el promedio.", "lines": ["Algoritmo promedio", "    Definir nota1, nota2, nota3 Como Entero", "    Definir prom Como Real", "    Escribir Ingresá las tres notas", "    Leer nota1, nota2, nota3", "    prom <- nota1 + nota2 + nota3 / 3", "    Escribir \"Tu promedio es \" + prom", "FinSi"], "fixed": ["Algoritmo promedio", "    Definir nota1, nota2, nota3 Como Real", "    Definir prom Como Real", "    Escribir \"Ingresá las tres notas\"", "    Leer nota1, nota2, nota3", "    prom <- (nota1 + nota2 + nota3) / 3", "    Escribir \"Tu promedio es \", prom", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 2 de tipo de dato y 1 de lógica.", "bugs": [{"n": 2, "label": "Error de tipo de dato", "exp": "Las notas pueden tener decimales (7.5), entonces van como Real. Si son Entero y escribís 7.5, PSeInt da error.", "bad": "    Definir nota1, nota2, nota3 Como Entero", "good": "    Definir nota1, nota2, nota3 Como Real"}, {"n": 4, "label": "Error de escritura", "exp": "El mensaje no tiene comillas. Sin comillas, PSeInt cree que «Ingresá», «las», «tres» y «notas» son nombres de variables. Los textos van siempre entre comillas.", "bad": "    Escribir Ingresá las tres notas", "good": "    Escribir \"Ingresá las tres notas\""}, {"n": 6, "label": "Error de lógica", "exp": "Sin paréntesis, PSeInt primero divide solo nota3 por 3 y después suma. Para el promedio hay que sumar todo primero: (nota1 + nota2 + nota3) / 3.", "bad": "    prom <- nota1 + nota2 + nota3 / 3", "good": "    prom <- (nota1 + nota2 + nota3) / 3"}, {"n": 7, "label": "Error de tipo de dato", "exp": "El + no sirve para pegar texto con un número: PSeInt da error porque son tipos distintos. Para mostrar texto y variable juntos se separan con coma.", "bad": "    Escribir \"Tu promedio es \" + prom", "good": "    Escribir \"Tu promedio es \", prom"}, {"n": 8, "label": "Error de escritura", "exp": "El algoritmo se cierra con FinAlgoritmo. FinSi cierra un Si, y en este programa no hay ningún Si abierto.", "bad": "FinSi", "good": "FinAlgoritmo"}]}, {"id": "4", "b": 1, "t": "Rifa del club", "cons": "Cada número de la rifa cuesta $500. Pide cuántos números vendiste, muestra cuánto juntaste y cuánto falta para llegar a la meta de $100000.", "lines": ["Algoritmo rifa", "    Definir vendidos Como Entero", "    Definir precio, juntado, falta Como Real", "    precio <- \"500\"", "    Escribir \"¿Cuántos números vendiste?\"", "    Leer vendido", "    vendidos * precio <- juntado", "    falta <- juntado - 100000", "    Escribir \"Juntaste $\", juntado", "    Escribir \"Te faltan $\", falta, \" para llegar a la meta", "FinAlgoritmo"], "fixed": ["Algoritmo rifa", "    Definir vendidos Como Entero", "    Definir precio, juntado, falta Como Real", "    precio <- 500", "    Escribir \"¿Cuántos números vendiste?\"", "    Leer vendidos", "    juntado <- vendidos * precio", "    falta <- 100000 - juntado", "    Escribir \"Juntaste $\", juntado", "    Escribir \"Te faltan $\", falta, \" para llegar a la meta\"", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 1 de variable, 1 de tipo de dato y 1 de lógica.", "bugs": [{"n": 4, "label": "Error de tipo de dato", "exp": "Las comillas convierten lo que tienen adentro en texto (carácter). precio es Real, así que tiene que recibir un número: 500 sin comillas.", "bad": "    precio <- \"500\"", "good": "    precio <- 500"}, {"n": 6, "label": "Error de variable", "exp": "La variable definida es vendidos, con s al final. vendido no existe.", "bad": "    Leer vendido", "good": "    Leer vendidos"}, {"n": 7, "label": "Error de escritura", "exp": "La flecha guarda en la caja de la IZQUIERDA lo que calcula a la derecha. Va al revés: juntado <- vendidos * precio.", "bad": "    vendidos * precio <- juntado", "good": "    juntado <- vendidos * precio"}, {"n": 8, "label": "Error de lógica", "exp": "Lo que falta es la meta menos lo juntado: 100000 - juntado. Al revés da un número negativo.", "bad": "    falta <- juntado - 100000", "good": "    falta <- 100000 - juntado"}, {"n": 10, "label": "Error de escritura", "exp": "Falta la comilla que cierra el último mensaje.", "bad": "    Escribir \"Te faltan $\", falta, \" para llegar a la meta", "good": "    Escribir \"Te faltan $\", falta, \" para llegar a la meta\""}]}, {"id": "5", "b": 1, "t": "Repartir las pizzas", "cons": "Cada pizza tiene 8 porciones. Pide cuántas pizzas compraron y cuántas personas son, y muestra cuántas porciones le tocan a cada uno.", "lines": ["Algoritmo pizzas", "    Definir pizzas, personas Como Caracter", "    Definir porciones Como Real", "    cada pizza tiene 8 porciones", "    Escribir \"¿Cuántas pizzas compraron?\"", "    Leer pizzas", "    Escribir \"¿Cuántas personas son?\"", "    Leer persona", "    porciones <- pizzas * 8 * personas", "    Escribir \"A cada uno le tocan \" porciones, \" porciones\"", "FinAlgoritmo"], "fixed": ["Algoritmo pizzas", "    Definir pizzas, personas Como Entero", "    Definir porciones Como Real", "    // cada pizza tiene 8 porciones", "    Escribir \"¿Cuántas pizzas compraron?\"", "    Leer pizzas", "    Escribir \"¿Cuántas personas son?\"", "    Leer personas", "    porciones <- pizzas * 8 / personas", "    Escribir \"A cada uno le tocan \", porciones, \" porciones\"", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 1 de variable, 1 de tipo de dato y 1 de lógica.", "bugs": [{"n": 2, "label": "Error de tipo de dato", "exp": "Con Caracter, lo que escribís se guarda como texto, y con texto no se puede multiplicar ni dividir. Son cantidades: Entero.", "bad": "    Definir pizzas, personas Como Caracter", "good": "    Definir pizzas, personas Como Entero"}, {"n": 4, "label": "Error de escritura", "exp": "Es una anotación, no una orden. Para que PSeInt no la lea como instrucción tiene que empezar con //.", "bad": "    cada pizza tiene 8 porciones", "good": "    // cada pizza tiene 8 porciones"}, {"n": 8, "label": "Error de variable", "exp": "La variable se llama personas, con s. persona no está definida.", "bad": "    Leer persona", "good": "    Leer personas"}, {"n": 9, "label": "Error de lógica", "exp": "Las porciones se reparten entre las personas: hay que dividir por personas, no multiplicar.", "bad": "    porciones <- pizzas * 8 * personas", "good": "    porciones <- pizzas * 8 / personas"}, {"n": 10, "label": "Error de escritura", "exp": "Entre el mensaje y la variable falta la coma. En Escribir, cada parte se separa con coma.", "bad": "    Escribir \"A cada uno le tocan \" porciones, \" porciones\"", "good": "    Escribir \"A cada uno le tocan \", porciones, \" porciones\""}]}, {"id": "6", "b": 2, "t": "¿Mayor o menor de edad?", "cons": "Pide la edad. Si es 18 o más, muestra «Sos mayor de edad»; si no, «Sos menor de edad».", "lines": ["Algoritmo mayoria", "    Definir edad Como Caracter", "    Escribir \"¿Cuántos años tenés?\"", "    Leer edda", "    Si edad >= 18", "        Escribir \"Sos menor de edad\"", "    SiNo edad < 18", "        Escribir \"Sos menor de edad\"", "    FinSi", "FinAlgoritmo"], "fixed": ["Algoritmo mayoria", "    Definir edad Como Entero", "    Escribir \"¿Cuántos años tenés?\"", "    Leer edad", "    Si edad >= 18 Entonces", "        Escribir \"Sos mayor de edad\"", "    SiNo", "        Escribir \"Sos menor de edad\"", "    FinSi", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 1 de variable, 1 de tipo de dato y 1 de lógica.", "bugs": [{"n": 2, "label": "Error de tipo de dato", "exp": "Con Caracter, la edad se guarda como texto, y un texto no se puede comparar con el número 18. La edad es Entero.", "bad": "    Definir edad Como Caracter", "good": "    Definir edad Como Entero"}, {"n": 4, "label": "Error de variable", "exp": "La variable es edad. edda no está definida.", "bad": "    Leer edda", "good": "    Leer edad"}, {"n": 5, "label": "Error de escritura", "exp": "Después de la condición de un Si va siempre la palabra Entonces.", "bad": "    Si edad >= 18", "good": "    Si edad >= 18 Entonces"}, {"n": 6, "label": "Error de lógica", "exp": "Este mensaje está en el camino de «edad >= 18», o sea, cuando la condición es verdadera. Ahí tiene que decir «Sos mayor de edad».", "bad": "        Escribir \"Sos menor de edad\"", "good": "        Escribir \"Sos mayor de edad\""}, {"n": 7, "label": "Error de escritura", "exp": "SiNo va solo, sin condición: ya significa «si no se cumple lo de arriba». Si querés anotar la condición, ponela como comentario: SiNo // edad < 18.", "bad": "    SiNo edad < 18", "good": "    SiNo"}]}, {"id": "7", "b": 2, "t": "Descuento en choripanes", "cons": "Cada choripán cuesta $3000. Si comprás 3 o más, tenés 10% de descuento y aparece un aviso. Al final muestra el total a pagar.", "lines": ["Algoritmo choripanes", "    Definir cantidad Como Entero", "    Definir total Como Real", "    Escribir \"¿Cuántos choripanes querés?\"", "    Leer \"cantidad\"", "    total <- cantidad * 3.000", "    Si cantidad > 3 Entonces", "        total <- total * 0,9", "        Escribir \"¡Tenés 10% de descuento!\"", "    FinSi", "    Escribir \"Total a pagar: $\" + total", "FinAlgoritmo"], "fixed": ["Algoritmo choripanes", "    Definir cantidad Como Entero", "    Definir total Como Real", "    Escribir \"¿Cuántos choripanes querés?\"", "    Leer cantidad", "    total <- cantidad * 3000", "    Si cantidad >= 3 Entonces", "        total <- total * 0.9", "        Escribir \"¡Tenés 10% de descuento!\"", "    FinSi", "    Escribir \"Total a pagar: $\", total", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 1 de tipo de dato y 2 de lógica.", "bugs": [{"n": 5, "label": "Error de escritura", "exp": "Leer necesita el nombre de una caja, sin comillas. Entre comillas es un texto, y en un texto no se puede guardar nada.", "bad": "    Leer \"cantidad\"", "good": "    Leer cantidad"}, {"n": 6, "label": "Error de lógica", "exp": "En PSeInt el punto es la coma decimal: 3.000 es el número 3, no tres mil. Los miles se escriben sin punto: 3000.", "bad": "    total <- cantidad * 3.000", "good": "    total <- cantidad * 3000"}, {"n": 7, "label": "Error de lógica", "exp": "La consigna dice «3 o más». Con > el que compra exactamente 3 no tiene descuento. Hay que usar >=.", "bad": "    Si cantidad > 3 Entonces", "good": "    Si cantidad >= 3 Entonces"}, {"n": 8, "label": "Error de escritura", "exp": "En PSeInt los decimales se escriben con punto: 0.9. Con coma, PSeInt no entiende el número.", "bad": "        total <- total * 0,9", "good": "        total <- total * 0.9"}, {"n": 11, "label": "Error de tipo de dato", "exp": "No se puede usar + entre un texto y un número. Para mostrarlos juntos se separan con coma.", "bad": "    Escribir \"Total a pagar: $\" + total", "good": "    Escribir \"Total a pagar: $\", total"}]}, {"id": "8", "b": 2, "t": "La contraseña del wifi", "cons": "Pide la contraseña. Si es kermes2026, muestra «Conectado»; si no, «Contraseña incorrecta».", "lines": ["Algoritmo wifi", "    Definir clave Como Entero", "    Escribir \"Escribí la contraseña\"", "    Escribir clave", "    Si clave = kermes2026 Entonces", "        Escribir \"Conectado", "    SiNo", "        Escribir \"Conectado\"", "    FinSi", "FinAlgoritmo"], "fixed": ["Algoritmo wifi", "    Definir clave Como Caracter", "    Escribir \"Escribí la contraseña\"", "    Leer clave", "    Si clave = \"kermes2026\" Entonces", "        Escribir \"Conectado\"", "    SiNo", "        Escribir \"Contraseña incorrecta\"", "    FinSi", "FinAlgoritmo"], "pista": "Hay 1 error de escritura, 2 de variable, 1 de tipo de dato y 1 de lógica.", "bugs": [{"n": 2, "label": "Error de tipo de dato", "exp": "La contraseña tiene letras, así que es texto: Caracter. Si es Entero y escribís «kermes2026», PSeInt da error.", "bad": "    Definir clave Como Entero", "good": "    Definir clave Como Caracter"}, {"n": 4, "label": "Error de variable", "exp": "Para pedir la contraseña hay que usar Leer. Con Escribir, la caja clave queda vacía y no hay nada para mostrar ni comparar.", "bad": "    Escribir clave", "good": "    Leer clave"}, {"n": 5, "label": "Error de variable", "exp": "Sin comillas, PSeInt busca una variable llamada kermes2026, que no existe. La contraseña es un texto: va entre comillas.", "bad": "    Si clave = kermes2026 Entonces", "good": "    Si clave = \"kermes2026\" Entonces"}, {"n": 6, "label": "Error de escritura", "exp": "Falta la comilla que cierra el mensaje.", "bad": "        Escribir \"Conectado", "good": "        Escribir \"Conectado\""}, {"n": 8, "label": "Error de lógica", "exp": "Este es el camino del SiNo, cuando la contraseña NO coincide. Ahí tiene que decir «Contraseña incorrecta». Así como está, conecta a cualquiera.", "bad": "        Escribir \"Conectado\"", "good": "        Escribir \"Contraseña incorrecta\""}]}, {"id": "9", "b": 2, "t": "¿Me alcanza la plata?", "cons": "Pide cuánta plata tenés y cuánto sale la entrada. Si te alcanza, muestra el vuelto; si no, muestra cuánto te falta.", "lines": ["Algoritmo alcanza", "    Definir plata, precio vuelto Como Real", "    Escribir \"¿Cuánta plata tenés?\"", "    Leer plata", "    Escribir \"¿Cuánto sale la entrada?\"", "    Leer precios", "    Si plata <= precio Entonces", "        vuelto <- plata - precio", "        Escribir \"Te alcanza. Tu vuelto es $\" + vuelto", "    SiNo", "        Escribir \"No te alcanza. Te faltan $\", precio - plata", "    FinAlgoritmo", "FinAlgoritmo"], "fixed": ["Algoritmo alcanza", "    Definir plata, precio, vuelto Como Real", "    Escribir \"¿Cuánta plata tenés?\"", "    Leer plata", "    Escribir \"¿Cuánto sale la entrada?\"", "    Leer precio", "    Si plata >= precio Entonces", "        vuelto <- plata - precio", "        Escribir \"Te alcanza. Tu vuelto es $\", vuelto", "    SiNo", "        Escribir \"No te alcanza. Te faltan $\", precio - plata", "    FinSi", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 1 de variable, 1 de tipo de dato y 1 de lógica.", "bugs": [{"n": 2, "label": "Error de escritura", "exp": "Falta la coma entre precio y vuelto. Sin coma, PSeInt lee «precio vuelto» como un nombre con espacio, y eso no se puede.", "bad": "    Definir plata, precio vuelto Como Real", "good": "    Definir plata, precio, vuelto Como Real"}, {"n": 6, "label": "Error de variable", "exp": "La variable definida es precio, sin s. precios no existe.", "bad": "    Leer precios", "good": "    Leer precio"}, {"n": 7, "label": "Error de lógica", "exp": "Te alcanza cuando tenés MÁS o igual que el precio: plata >= precio. Con <= el programa dice que te alcanza justo cuando no.", "bad": "    Si plata <= precio Entonces", "good": "    Si plata >= precio Entonces"}, {"n": 9, "label": "Error de tipo de dato", "exp": "El + entre texto y número da error de tipos. Para mostrar el mensaje y la variable se usa coma.", "bad": "        Escribir \"Te alcanza. Tu vuelto es $\" + vuelto", "good": "        Escribir \"Te alcanza. Tu vuelto es $\", vuelto"}, {"n": 12, "label": "Error de escritura", "exp": "Cada Si se cierra con su FinSi. Acá falta el FinSi y aparece FinAlgoritmo dos veces.", "bad": "    FinAlgoritmo", "good": "    FinSi"}]}, {"id": "10", "b": 2, "t": "¿Llevo campera?", "cons": "Pide la temperatura (puede tener decimales). Si es menor que 15, muestra «Llevá campera»; si no, «No hace falta campera». Siempre termina con «¡Que te diviertas en la kermés!».", "lines": ["Algoritmo campera", "    Definir temperatura Como Real", "    Escribir \"¿Qué temperatura hace?\"", "    Leer temp", "    Si temp < \"15\" Entonces", "        Escribi \"Llevá campera\"", "    Else", "        Escribir \"Llevá campera\"", "    FinSi", "    Escribir \"¡Que te diviertas en la kermés!\"", "FinAlgoritmo"], "fixed": ["Algoritmo campera", "    Definir temp Como Real", "    Escribir \"¿Qué temperatura hace?\"", "    Leer temp", "    Si temp < 15 Entonces", "        Escribir \"Llevá campera\"", "    SiNo", "        Escribir \"No hace falta campera\"", "    FinSi", "    Escribir \"¡Que te diviertas en la kermés!\"", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 1 de variable, 1 de tipo de dato y 1 de lógica.", "bugs": [{"n": 2, "label": "Error de variable", "exp": "Se definió temperatura, pero en el resto del programa se usa temp. Son dos nombres distintos: temp nunca se definió.", "bad": "    Definir temperatura Como Real", "good": "    Definir temp Como Real"}, {"n": 5, "label": "Error de tipo de dato", "exp": "Con comillas, \"15\" es un texto, y no se puede comparar un número con un texto. El 15 va sin comillas.", "bad": "    Si temp < \"15\" Entonces", "good": "    Si temp < 15 Entonces"}, {"n": 6, "label": "Error de escritura", "exp": "La orden es Escribir, con r al final. PSeInt no conoce «Escribi».", "bad": "        Escribi \"Llevá campera\"", "good": "        Escribir \"Llevá campera\""}, {"n": 7, "label": "Error de escritura", "exp": "¡Eso es Python! En PSeInt se escribe SiNo.", "bad": "    Else", "good": "    SiNo"}, {"n": 8, "label": "Error de lógica", "exp": "Este es el camino del SiNo, cuando NO hace menos de 15 grados. Ahí tiene que decir «No hace falta campera».", "bad": "        Escribir \"Llevá campera\"", "good": "        Escribir \"No hace falta campera\""}]}, {"id": "11", "b": 3, "t": "Boletería del parque", "cons": "Menores de 4 años no pagan. De 4 a 12 años (incluidos) pagan entrada infantil de $2000. De 13 en adelante pagan entrada general de $3500.", "lines": ["Algoritmo boleteria", "    Definir edad Como Caracter", "    Escribir \"¿Qué edad tiene?\"", "    Leer edad", "    Si edad <= 4 Entonces", "        Escribir \"No paga entrada\"", "    SiNo", "        Si 4 <= edad <= 12 Entonces", "            Escribir \"Entrada infantil: $2000\"", "        SiNo edad > 12", "            Escribir \"Entrada general: $3500\"", "        FinSi", "    FinSi", "FinSi"], "fixed": ["Algoritmo boleteria", "    Definir edad Como Entero", "    Escribir \"¿Qué edad tiene?\"", "    Leer edad", "    Si edad < 4 Entonces", "        Escribir \"No paga entrada\"", "    SiNo", "        Si edad <= 12 Entonces", "            Escribir \"Entrada infantil: $2000\"", "        SiNo", "            Escribir \"Entrada general: $3500\"", "        FinSi", "    FinSi", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 2 de tipo de dato y 1 de lógica.", "bugs": [{"n": 2, "label": "Error de tipo de dato", "exp": "Con Caracter, la edad queda guardada como texto y no se puede comparar con 4 ni con 12. La edad es Entero.", "bad": "    Definir edad Como Caracter", "good": "    Definir edad Como Entero"}, {"n": 5, "label": "Error de lógica", "exp": "La consigna dice «menores de 4»: 4 ya paga. Con <= el de 4 años entra gratis. Tiene que ser edad < 4.", "bad": "    Si edad <= 4 Entonces", "good": "    Si edad < 4 Entonces"}, {"n": 8, "label": "Error de tipo de dato", "exp": "En PSeInt no se puede encadenar 4 <= edad <= 12. Se escribe con Y: 4 <= edad Y edad <= 12. Además, acá no hace falta el 4 <= edad: si llegó a este SiNo, ya sabemos que no es menor de 4.", "bad": "        Si 4 <= edad <= 12 Entonces", "good": "        Si edad <= 12 Entonces"}, {"n": 10, "label": "Error de escritura", "exp": "SiNo va solo, sin condición. Si querés anotarla, usá un comentario: SiNo // edad > 12.", "bad": "        SiNo edad > 12", "good": "        SiNo"}, {"n": 14, "label": "Error de escritura", "exp": "Hay dos Si, entonces van dos FinSi, y el algoritmo termina con FinAlgoritmo. Acá sobra un FinSi y falta FinAlgoritmo.", "bad": "FinSi", "good": "FinAlgoritmo"}]}, {"id": "12", "b": 3, "t": "Las dos lapiceras", "cons": "Para la prueba hay que llevar lapicera negra Y lapicera roja. Pregunta si tenés cada una (S/N). Si tenés las dos, muestra «Estás listo para la prueba»; si no, «Te falta una lapicera».", "lines": ["Algoritmo lapiceras", "    Definir negra roja Como Caracter", "    Escribir \"¿Tenés lapicera negra? (S/N)\"", "    Leer negro", "    Escribir \"¿Tenés lapicera roja? (S/N)\"", "    Leer \"roja\"", "    Si negra = \"S\" O roja = \"S\" Entonces", "        Escribir \"Estás listo para la prueba\"", "    SiNo", "        Escribir \"Estás listo para la prueba\"", "    FinSi", "FinAlgoritmo"], "fixed": ["Algoritmo lapiceras", "    Definir negra, roja Como Caracter", "    Escribir \"¿Tenés lapicera negra? (S/N)\"", "    Leer negra", "    Escribir \"¿Tenés lapicera roja? (S/N)\"", "    Leer roja", "    Si negra = \"S\" Y roja = \"S\" Entonces", "        Escribir \"Estás listo para la prueba\"", "    SiNo", "        Escribir \"Te falta una lapicera\"", "    FinSi", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 1 de variable y 2 de lógica.", "bugs": [{"n": 2, "label": "Error de escritura", "exp": "Falta la coma entre negra y roja.", "bad": "    Definir negra roja Como Caracter", "good": "    Definir negra, roja Como Caracter"}, {"n": 4, "label": "Error de variable", "exp": "La variable se llama negra. negro no está definida.", "bad": "    Leer negro", "good": "    Leer negra"}, {"n": 6, "label": "Error de escritura", "exp": "Leer lleva el nombre de la variable sin comillas.", "bad": "    Leer \"roja\"", "good": "    Leer roja"}, {"n": 7, "label": "Error de lógica", "exp": "Hacen falta las DOS lapiceras, así que va Y. Con O alcanza con tener una sola, y eso no es lo que pide la consigna.", "bad": "    Si negra = \"S\" O roja = \"S\" Entonces", "good": "    Si negra = \"S\" Y roja = \"S\" Entonces"}, {"n": 10, "label": "Error de lógica", "exp": "En el SiNo es porque falta alguna lapicera: el mensaje tiene que ser «Te falta una lapicera».", "bad": "        Escribir \"Estás listo para la prueba\"", "good": "        Escribir \"Te falta una lapicera\""}]}, {"id": "13", "b": 3, "t": "Los autitos chocadores", "cons": "Pueden subir los que tienen entre 8 y 15 años, incluidos. Muestra «¡Podés subir a los autitos!» o «Este juego no es para tu edad».", "lines": ["Algoritmo autitos", "    Definir edad", "    Escribir \"¿Qué edad tenés?\"", "    Leer edad1", "    Si edad >= 8 O edad <= 15 Entonces", "        Escribir \"¡Podés subir a los autitos!", "    SiNo", "        Escribir \"¡Podés subir a los autitos!\"", "    FinSi", "FinAlgoritmo"], "fixed": ["Algoritmo autitos", "    Definir edad Como Entero", "    Escribir \"¿Qué edad tenés?\"", "    Leer edad", "    Si edad >= 8 Y edad <= 15 Entonces", "        Escribir \"¡Podés subir a los autitos!\"", "    SiNo", "        Escribir \"Este juego no es para tu edad\"", "    FinSi", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 1 de variable y 2 de lógica.", "bugs": [{"n": 2, "label": "Error de escritura", "exp": "Al definir una variable hay que decir de qué tipo es: Definir edad Como Entero.", "bad": "    Definir edad", "good": "    Definir edad Como Entero"}, {"n": 4, "label": "Error de variable", "exp": "La variable es edad. edad1 no está definida.", "bad": "    Leer edad1", "good": "    Leer edad"}, {"n": 5, "label": "Error de lógica", "exp": "Con O, cualquier edad cumple alguna de las dos (un bebé de 1 tiene menos de 15). Para «entre 8 y 15» se necesitan las dos condiciones a la vez: Y.", "bad": "    Si edad >= 8 O edad <= 15 Entonces", "good": "    Si edad >= 8 Y edad <= 15 Entonces"}, {"n": 6, "label": "Error de escritura", "exp": "Falta la comilla que cierra el mensaje.", "bad": "        Escribir \"¡Podés subir a los autitos!", "good": "        Escribir \"¡Podés subir a los autitos!\""}, {"n": 8, "label": "Error de lógica", "exp": "Es el camino del SiNo, cuando la edad NO está entre 8 y 15. Tiene que decir «Este juego no es para tu edad».", "bad": "        Escribir \"¡Podés subir a los autitos!\"", "good": "        Escribir \"Este juego no es para tu edad\""}]}, {"id": "14", "b": 3, "t": "Semáforo de notas", "cons": "Con menos de 6: «Rojo: tenés que recuperar». De 6 a menos de 9: «Amarillo: aprobaste». Con 9 o más: «Verde: ¡excelente!». Las notas pueden tener decimales.", "lines": ["Algoritmo semaforo", "    Definir nota Como Entero", "    Escribir \"Ingresá tu nota\"", "    Leer nota1", "    Si nota > 6 Entonces", "        Escribir \"Rojo: tenés que recuperar\"", "    SiNo", "        Si nota < 9", "            Escribir \"Amarillo: aprobaste\"", "        SiNo nota >= 9", "            Escribir \"Verde: ¡excelente!\"", "        FinSi", "    FinSi", "FinAlgoritmo"], "fixed": ["Algoritmo semaforo", "    Definir nota Como Real", "    Escribir \"Ingresá tu nota\"", "    Leer nota", "    Si nota < 6 Entonces", "        Escribir \"Rojo: tenés que recuperar\"", "    SiNo", "        Si nota < 9 Entonces", "            Escribir \"Amarillo: aprobaste\"", "        SiNo", "            Escribir \"Verde: ¡excelente!\"", "        FinSi", "    FinSi", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 1 de variable, 1 de tipo de dato y 1 de lógica.", "bugs": [{"n": 2, "label": "Error de tipo de dato", "exp": "Las notas pueden tener decimales (7.5): la variable tiene que ser Real.", "bad": "    Definir nota Como Entero", "good": "    Definir nota Como Real"}, {"n": 4, "label": "Error de variable", "exp": "La variable es nota. nota1 no está definida.", "bad": "    Leer nota1", "good": "    Leer nota"}, {"n": 5, "label": "Error de lógica", "exp": "Rojo es para MENOS de 6: nota < 6. Con > el que saca 10 tiene que recuperar.", "bad": "    Si nota > 6 Entonces", "good": "    Si nota < 6 Entonces"}, {"n": 8, "label": "Error de escritura", "exp": "Falta Entonces al final de la condición.", "bad": "        Si nota < 9", "good": "        Si nota < 9 Entonces"}, {"n": 10, "label": "Error de escritura", "exp": "SiNo no lleva condición. Si querés, anotala como comentario: SiNo // nota >= 9.", "bad": "        SiNo nota >= 9", "good": "        SiNo"}]}, {"id": "S1", "b": 4, "t": "La cantina de la kermés", "cons": "El pancho cuesta $2500 y la gaseosa $1500. Pide cuántos de cada uno querés y calcula el total. Si el total supera $10000, hay 15% de descuento (y aparece un aviso). Muestra el total final.", "lines": ["Algoritmo cantina", "    Definir panchos, gaseosas Como Entero", "    Definir total Como Caracter", "    Escribir \"¿Cuántos panchos?\"", "    Leer panchos", "    Escribir \"¿Cuántas gaseosas?\"", "    Leer gaseosas", "    pancho $2500 y gaseosa $1500", "    total <- panchos * 2500 + gaseosa * 1500", "    Si total > 10.000 Entonces", "        total <- total - total * 0.15", "        Escribir \"Tenés 15% de descuento\"", "    FinSi", "    Escribir \"Total: $\" total", "FinAlgoritmo"], "fixed": ["Algoritmo cantina", "    Definir panchos, gaseosas Como Entero", "    Definir total Como Real", "    Escribir \"¿Cuántos panchos?\"", "    Leer panchos", "    Escribir \"¿Cuántas gaseosas?\"", "    Leer gaseosas", "    // pancho $2500 y gaseosa $1500", "    total <- panchos * 2500 + gaseosas * 1500", "    Si total > 10000 Entonces", "        total <- total - total * 0.15", "        Escribir \"Tenés 15% de descuento\"", "    FinSi", "    Escribir \"Total: $\", total", "FinAlgoritmo"], "pista": "Hay 2 errores de escritura, 1 de variable, 1 de tipo de dato y 1 de lógica.", "bugs": [{"n": 3, "label": "Error de tipo de dato", "exp": "total guarda un número calculado, así que es Real. Si es Caracter, no puede recibir el resultado de una cuenta.", "bad": "    Definir total Como Caracter", "good": "    Definir total Como Real"}, {"n": 8, "label": "Error de escritura", "exp": "Es un comentario: tiene que empezar con //. Sin eso, PSeInt intenta leerlo como una orden.", "bad": "    pancho $2500 y gaseosa $1500", "good": "    // pancho $2500 y gaseosa $1500"}, {"n": 9, "label": "Error de variable", "exp": "La variable es gaseosas, con s. gaseosa no existe.", "bad": "    total <- panchos * 2500 + gaseosa * 1500", "good": "    total <- panchos * 2500 + gaseosas * 1500"}, {"n": 10, "label": "Error de lógica", "exp": "En PSeInt el punto es decimal: 10.000 es el número 10. Así, casi cualquier compra tendría descuento. Diez mil se escribe 10000.", "bad": "    Si total > 10.000 Entonces", "good": "    Si total > 10000 Entonces"}, {"n": 14, "label": "Error de escritura", "exp": "Falta la coma entre el mensaje y la variable.", "bad": "    Escribir \"Total: $\" total", "good": "    Escribir \"Total: $\", total"}]}, {"id": "S2", "b": 4, "t": "Entradas para socios", "cons": "Menores de 4 no pagan; de 4 a 12 pagan $2000; de 13 en adelante, $3500. Si sos socio del club (S), pagás la mitad. Muestra cuánto cuesta tu entrada.", "lines": ["Algoritmo entrada", "    Definir edad Como Entero", "    Definir socio Como Caracter", "    Definir precio Como Real", "    Escribir \"¿Qué edad tenés?\"", "    Leer edad", "    Escribir \"¿Sos socio del club? (S/N)\"", "    Leer socio", "    Si edad > 4 Entonces", "        precio <- 0", "    SiNo", "        Si edad <= 12", "            precio <- \"2000\"", "        SiNo", "            precio <- 3500", "        FinSi", "    FinSi", "    Si socio = S Entonces", "        precio <- precio * 2", "    FinSi", "    Escribir \"Tu entrada cuesta $\", precio", "FinAlgoritmo"], "fixed": ["Algoritmo entrada", "    Definir edad Como Entero", "    Definir socio Como Caracter", "    Definir precio Como Real", "    Escribir \"¿Qué edad tenés?\"", "    Leer edad", "    Escribir \"¿Sos socio del club? (S/N)\"", "    Leer socio", "    Si edad < 4 Entonces", "        precio <- 0", "    SiNo", "        Si edad <= 12 Entonces", "            precio <- 2000", "        SiNo", "            precio <- 3500", "        FinSi", "    FinSi", "    Si socio = \"S\" Entonces", "        precio <- precio / 2", "    FinSi", "    Escribir \"Tu entrada cuesta $\", precio", "FinAlgoritmo"], "pista": "Hay 1 error de escritura, 1 de variable, 1 de tipo de dato y 2 de lógica.", "bugs": [{"n": 9, "label": "Error de lógica", "exp": "No pagan los MENORES de 4: edad < 4. Con > el programa le cobra a los bebés y le regala la entrada a todos los demás.", "bad": "    Si edad > 4 Entonces", "good": "    Si edad < 4 Entonces"}, {"n": 12, "label": "Error de escritura", "exp": "Falta Entonces después de la condición.", "bad": "        Si edad <= 12", "good": "        Si edad <= 12 Entonces"}, {"n": 13, "label": "Error de tipo de dato", "exp": "Con comillas, \"2000\" es texto. precio es Real: el número va sin comillas.", "bad": "            precio <- \"2000\"", "good": "            precio <- 2000"}, {"n": 18, "label": "Error de variable", "exp": "Sin comillas, PSeInt busca una variable llamada S, que no existe. La respuesta es un texto: \"S\".", "bad": "    Si socio = S Entonces", "good": "    Si socio = \"S\" Entonces"}, {"n": 19, "label": "Error de lógica", "exp": "El socio paga la MITAD: hay que dividir por 2, no multiplicar.", "bad": "        precio <- precio * 2", "good": "        precio <- precio / 2"}]}], "bloq": {"1": "Pedir, calcular y mostrar", "2": "Si / SiNo: dos caminos", "3": "Tres caminos, Y / O", "4": "Simulacro de prueba"}};
+const KEY='pseint-errores-hechos';
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}};
+const st={f:0,pend:false,marks:{},state:{},pista:new Set()};
+const P=DATA.progs,total=P.length;
+const meter=()=>{const n=P.filter(p=>done.has(p.id)).length;$('bar').style.width=(n/total*100)+'%';$('meterTxt').textContent=`Resolviste ${n} de ${total} programas`};
+const bugLines=p=>new Set(p.bugs.map(b=>b.n-1));
+const card=p=>{const marks=st.marks[p.id]||new Set(),state=st.state[p.id]||'',bl=bugLines(p),isDone=done.has(p.id);
+const lines=p.lines.map((l,i)=>{let c=marks.has(i)?'mark':'';if(state){if(marks.has(i))c=bl.has(i)?'good':'bad';else if(bl.has(i)&&state==='sol')c='miss'}
+return`<button class="ln ${c}" data-p="${esc(p.id)}" data-l="${i}" aria-pressed="${marks.has(i)}" aria-label="Línea ${i+1}"><span>${i+1}</span><span>${l?hl(l):' '}</span></button>`}).join('');
+const found=[...marks].filter(i=>bl.has(i)).length,wrong=marks.size-found;
+let msg=`<div class="msg">Marcaste ${marks.size} ${marks.size===1?'línea':'líneas'}. Hay 5 errores.</div>`;
+if(state==='check')msg=`<div class="msg ${found<5||wrong?'warn':''}">Encontraste ${found} de 5.${wrong?` ${wrong} ${wrong===1?'línea marcada no tiene':'líneas marcadas no tienen'} error.`:''} ${found===5&&!wrong?'¡Muy bien! Mirá la solución para comprobar cómo se corrige cada uno.':'Seguí buscando, pedí una pista o mirá la solución.'}</div>`;
+if(state==='sol')msg=`<div class="msg">Encontraste ${found} de 5. Las líneas con borde punteado son los errores que te faltaron.</div>`;
+const pista=st.pista.has(p.id)?`<div class="msg" style="margin-top:8px">Pista: ${esc(p.pista)}</div>`:'';
+const sol=state==='sol'?`<div class="sol">${p.bugs.map(b=>`<div class="fix"><h4>Línea ${b.n} · <span>${esc(b.label)}</span></h4><p>${esc(b.exp)}</p><div class="cmp"><div class="bad"><small>Con error</small><code>${hl(b.bad.trim())}</code></div><div class="goodc"><small>Corregido</small><code>${hl(b.good.trim())}</code></div></div></div>`).join('')}
+<details class="full"><summary>Ver el programa corregido completo</summary><pre>${p.fixed.map((l,i)=>bl.has(i)?`<span class="hit">${hl(l)||' '}</span>`:hl(l)).join('\n')}</pre></details></div>`:'';
+return`<article class="card ${isDone?'done':''}" id="p-${esc(p.id)}"><div class="chead"><span class="num">${esc(p.id)}</span><h3>${esc(p.t)}</h3><label class="tog"><input type="checkbox" data-done="${esc(p.id)}" ${isDone?'checked':''}> Ya lo hice</label></div>
+<p class="cons"><b>Qué tiene que hacer el programa:</b> ${esc(p.cons)}</p><p class="task">Tocá las líneas donde ves un error. Hay 5.</p>
+<div class="hunt">${lines}</div>
+<div class="acts"><button class="act" data-a="check" data-p="${esc(p.id)}">Revisar mis marcas</button><button class="act ghost" data-a="pista" data-p="${esc(p.id)}">Pista</button><button class="act ghost" data-a="sol" data-p="${esc(p.id)}">Ver la solución</button><button class="act ghost" data-a="reset" data-p="${esc(p.id)}">Borrar marcas</button></div>
+${msg}${pista}${sol}</article>`};
+const draw=()=>{let h='';
+for(const n of [1,2,3,4]){if(st.f&&st.f!==n)continue;
+const all=P.filter(p=>p.b===n),list=all.filter(p=>!st.pend||!done.has(p.id)),hecho=all.filter(p=>done.has(p.id)).length;
+h+=`<section id="bloque-${n}" style="margin-bottom:28px"><div class="bhead"><span class="pill">${n===4?'Simulacro':'Bloque '+n}</span><h2>${esc(DATA.bloq[n])}</h2><p>${n===4?'Programas más largos que mezclan todos los temas. Hacelos como en la prueba: sin mirar nada. ':''}${hecho} de ${all.length} hechos</p></div>`+(list.length?list.map(card).join(''):`<p style="color:var(--soft)">Ya hiciste todos los de este bloque.</p>`)+`</section>`}
+$('list').innerHTML=h;meter()};
+const redraw=id=>{const p=P.find(x=>x.id===id);const old=$('p-'+id);if(!old){draw();return}const t=document.createElement('div');t.innerHTML=card(p);old.replaceWith(t.firstElementChild)};
+$('tools').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;st.f=+b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+$('pend').addEventListener('change',e=>{st.pend=e.target.checked;draw()});
+$('list').addEventListener('click',e=>{
+const ln=e.target.closest('button[data-l]');if(ln){const id=ln.dataset.p;if(st.state[id]==='sol')return;const m=st.marks[id]||(st.marks[id]=new Set());const i=+ln.dataset.l;m.has(i)?m.delete(i):m.add(i);st.state[id]='';redraw(id);return}
+const a=e.target.closest('button[data-a]');if(!a)return;const id=a.dataset.p;
+if(a.dataset.a==='check')st.state[id]='check';
+else if(a.dataset.a==='sol')st.state[id]='sol';
+else if(a.dataset.a==='pista')st.pista.add(id);
+else{st.marks[id]=new Set();st.state[id]='';st.pista.delete(id)}
+redraw(id)});
+$('list').addEventListener('change',e=>{const c=e.target.closest('[data-done]');if(!c)return;c.checked?done.add(c.dataset.done):done.delete(c.dataset.done);save();c.closest('.card').classList.toggle('done',c.checked);meter()});
+draw();
+}
+}
+</script>
+</body>
+</html>
